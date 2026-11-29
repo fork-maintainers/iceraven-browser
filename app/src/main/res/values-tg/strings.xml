@@ -950,10 +950,6 @@
   <string name="customize_addon_collection_user_hint">Соҳиби маҷмуа (ID-и корбар)</string>
   <!-- Toast shown after confirming the custom extension collection configuration -->
   <string name="toast_customize_extension_collection_done">Маҷмуаи васеъшавиҳо тағйир ёфт. Барои татбиқ кардани тағйирот барнома бояд хомӯш карда шавад…</string>
-  <!-- Primary button on confirmation dialog. Tapping it uninstalls the selected extension. -->
-  <string name="addon_remove_dialog_confirm">Тоза кардан</string>
-  <!-- Secondary button on confirmation dialog. Tapping cancels the process of uninstalling the extension and closes the dialog window. -->
-  <string name="addon_remove_dialog_cancel">Бекор кардан</string>
   <!--
     Add-on removal confirmation dialog
 
