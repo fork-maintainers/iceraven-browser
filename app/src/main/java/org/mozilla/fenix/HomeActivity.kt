@@ -141,6 +141,8 @@ import org.mozilla.fenix.debugsettings.gleandebugtools.DefaultGleanDebugToolsSto
 import org.mozilla.fenix.debugsettings.ui.FenixOverlay
 import org.mozilla.fenix.downloads.DownloadSnackbar
 import org.mozilla.fenix.e2e.EdgeToEdgeFragmentLifecycleCallbacks
+import org.mozilla.fenix.e2e.HiddenStatusBarDialogCallbacks
+import org.mozilla.fenix.e2e.setStatusBarHidden
 import org.mozilla.fenix.experiments.ResearchSurfaceDialogFragment
 import org.mozilla.fenix.experiments.UninstallSurveyManager
 import org.mozilla.fenix.ext.alreadyOnDestination
@@ -714,6 +716,10 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
             ),
             true,
         )
+        supportFragmentManager.registerFragmentLifecycleCallbacks(
+            HiddenStatusBarDialogCallbacks(components.settings),
+            true,
+        )
 
         if (components.settings.showContileFeature) {
             components.core.macTopSitesUpdater.startPeriodicWork()
@@ -852,6 +858,8 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
         // https://github.com/mozilla-mobile/android-components/issues/7960
         breadcrumb(message = "onResume()")
 
+        hideStatusBarIfNeeded()
+
         binding.root.doOnLayout {
             if (browsingModeManager.mode.isPrivate) {
                 it.announcePrivateModeForAccessibility()
@@ -894,6 +902,17 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
         components.core.store.dispatch(SearchAction.RefreshSearchEnginesAction)
 
         showPendingSendToDevicesIfPossible()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+
+        if (hasFocus) hideStatusBarIfNeeded()
+    }
+
+    /** Hides the status bar if the user asked for it. The system may have shown it again in the meantime. */
+    private fun hideStatusBarIfNeeded() {
+        if (components.settings.shouldHideStatusBar) setStatusBarHidden(true)
     }
 
     override fun onRestart() {

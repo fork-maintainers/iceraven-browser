@@ -32,6 +32,7 @@ import org.mozilla.fenix.GleanMetrics.ToolbarSettings
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.toolbar.ToolbarPosition
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
+import org.mozilla.fenix.e2e.setStatusBarHidden
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.isTallWindow
 import org.mozilla.fenix.ext.isWideWindow
@@ -475,6 +476,16 @@ class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFrag
             onPreferenceChangeListener = SharedPreferenceUpdater()
         }
 
+
+        requirePreference<SwitchPreferenceCompat>(R.string.pref_key_hide_status_bar).apply {
+            isChecked = context.components.settings.shouldHideStatusBar
+            setOnPreferenceChangeListener { _, newValue ->
+                val hidden = newValue as Boolean
+                context.components.settings.shouldHideStatusBar = hidden
+                activity?.setStatusBarHidden(hidden)
+                true
+            }
+        }
 
         requirePreference<SwitchPreferenceCompat>(R.string.pref_key_show_sign_in_button).apply {
             isChecked = context.components.settings.shouldShowSignInButton
