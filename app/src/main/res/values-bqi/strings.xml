@@ -992,10 +992,6 @@
   <string name="customize_addon_collection_user_hint">ساهاو کتن (شناسه منتوری)</string>
   <!-- Toast shown after confirming the custom extension collection configuration -->
   <string name="toast_customize_extension_collection_done">کتن وردنی یل آلشت وابیڌه. سی ائمال آلشتکاریا برنومه ن بووندین…</string>
-  <!-- Primary button on confirmation dialog. Tapping it uninstalls the selected extension. -->
-  <string name="addon_remove_dialog_confirm">پاک کردن</string>
-  <!-- Secondary button on confirmation dialog. Tapping cancels the process of uninstalling the extension and closes the dialog window. -->
-  <string name="addon_remove_dialog_cancel">لقو</string>
   <!--
     Add-on removal confirmation dialog
 
