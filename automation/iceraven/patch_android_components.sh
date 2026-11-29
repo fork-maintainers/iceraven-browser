@@ -8,7 +8,7 @@ cp -f automation/iceraven/assets/list.json android-components/components/feature
 search_engines=( startpage brave )
 for engine in "${search_engines[@]}"
 do
-  sed -i "44i\    \"$engine\"," android-components/components/feature/search/src/main/java/mozilla/components/feature/search/storage/SearchEngineReader.kt
+  sed -i "49i\    \"$engine\"," android-components/components/feature/search/src/main/java/mozilla/components/feature/search/storage/SearchEngineReader.kt
 done
 
 # sed -i "s#gleanPythonEnvDir#// gleanPythonEnvDir#g" android-components/**/*.gradle
