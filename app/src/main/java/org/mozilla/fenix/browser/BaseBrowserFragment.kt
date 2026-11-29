@@ -217,6 +217,7 @@ import org.mozilla.fenix.databinding.FragmentBrowserBinding
 import org.mozilla.fenix.downloads.DownloadService
 import org.mozilla.fenix.downloads.RenameAndChangeLocationDialogFragment
 import org.mozilla.fenix.downloads.dialog.createDownloadAppDialog
+import org.mozilla.fenix.e2e.setStatusBarHidden
 import org.mozilla.fenix.ext.accessibilityManager
 import org.mozilla.fenix.ext.breadcrumb
 import org.mozilla.fenix.ext.components
@@ -2376,6 +2377,8 @@ abstract class BaseBrowserFragment :
     @VisibleForTesting
     internal fun viewportFitChange(layoutInDisplayCutoutMode: Int) {
         val activity = activity ?: return
+        // A hidden status bar needs the window to stay in the display cutout, whatever the website asks for.
+        if (requireComponents.settings.shouldHideStatusBar && fullScreenFeature.get()?.isFullScreen != true) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && activity.isEdgeToEdgeDisabled()) {
             val layoutParams = activity.window.attributes
             layoutParams.layoutInDisplayCutoutMode = layoutInDisplayCutoutMode
@@ -2412,6 +2415,8 @@ abstract class BaseBrowserFragment :
             activity.exitImmersiveMode(
                 unregisterOnApplyWindowInsetsListener = binding.engineView::removeWindowInsetsListener
             )
+            // Exiting immersive mode shows all system bars again.
+            if (requireComponents.settings.shouldHideStatusBar) activity.setStatusBarHidden(true)
 
             (view as? SwipeGestureLayout)?.isSwipeEnabled = true
             (activity as? HomeActivity)?.let { homeActivity ->

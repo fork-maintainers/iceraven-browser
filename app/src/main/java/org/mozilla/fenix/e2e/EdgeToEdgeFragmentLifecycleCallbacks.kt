@@ -21,6 +21,8 @@ import androidx.navigation.fragment.NavHostFragment
 import mozilla.components.feature.qr.QrFragment
 import mozilla.components.support.ktx.android.view.clearPersistentInsets
 import mozilla.components.support.ktx.android.view.setupPersistentInsets
+import org.mozilla.fenix.browser.BaseBrowserFragment
+import org.mozilla.fenix.ext.components
 
 /**
  * [FragmentLifecycleCallbacks] delegate for configuring the container activity as edge-to-edge or not to match how the
@@ -56,9 +58,12 @@ class EdgeToEdgeFragmentLifecycleCallbacks : FragmentLifecycleCallbacks() {
             // Change the edge-to-edge behavior immediately after the new fragment is attached
             // to ensure an immediate change.
             fragment.view?.doOnAttach {
-                when (fragment is SystemInsetsPaddedFragment) {
-                    true -> setupPersistentInsets()
-                    else -> clearPersistentInsets()
+                when {
+                    fragment !is SystemInsetsPaddedFragment -> clearPersistentInsets()
+                    // Websites are shown up to the top of the screen when the status bar is hidden.
+                    fragment is BaseBrowserFragment && context.components.settings.shouldHideStatusBar ->
+                        setupPersistentInsetsBelowHiddenStatusBar()
+                    else -> setupPersistentInsets()
                 }
             }
         }

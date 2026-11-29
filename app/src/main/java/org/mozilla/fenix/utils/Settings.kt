@@ -1677,6 +1677,12 @@ class Settings(
         default = true,
     )
 
+    /** Whether the system status bar is hidden while the app is used. */
+    var shouldHideStatusBar by booleanPreference(
+        appContext.getPreferenceKey(R.string.pref_key_hide_status_bar),
+        default = false,
+    )
+
     var shouldSuggestShippedDomains by booleanPreference(
         appContext.getPreferenceKey(R.string.pref_key_suggest_shipped_domains),
         default = true,
