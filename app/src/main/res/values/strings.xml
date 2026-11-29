@@ -32,6 +32,10 @@
     <string name="preferences_show_qr_scan_search">Show QR scan search</string>
     <string name="preferences_other_customization">Others</string>
     <string name="preferences_show_fullscreen_toast">Fullscreen toast</string>
+    <!-- Title for the hide status bar preference in customization settings -->
+    <string name="preferences_hide_status_bar">Hide status bar</string>
+    <!-- Description for the hide status bar preference in customization settings -->
+    <string name="preferences_hide_status_bar_description">Hide the system status bar while browsing. Swipe down from the top of the screen to show it temporarily.</string>
     <string name="preferences_suggest_shipped_domains">Show shipped domains suggestions</string>
     <string name="preferences_show_sign_in_button">Show Sign in button</string>
     <string name="preferences_enable_fission">Enable site isolation (Fission)</string>

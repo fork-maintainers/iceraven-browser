@@ -207,6 +207,11 @@
             android:key="@string/pref_key_show_fullscreen_toast"
             android:title="@string/preferences_show_fullscreen_toast" />
         <androidx.preference.SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="@string/pref_key_hide_status_bar"
+            android:summary="@string/preferences_hide_status_bar_description"
+            android:title="@string/preferences_hide_status_bar" />
+        <androidx.preference.SwitchPreferenceCompat
             android:key="@string/pref_key_show_sign_in_button"
             android:title="@string/preferences_show_sign_in_button" />
         <androidx.preference.SwitchPreferenceCompat
