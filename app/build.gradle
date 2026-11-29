@@ -81,7 +81,8 @@ android {
     def releaseTemplate = {
         // We allow disabling optimization by passing `-PdisableOptimization` to gradle. This is used
         // in automation for UI testing non-debug builds.
-        shrinkResources = !project.hasProperty("disableOptimization")
+        def isUiTestBuildType = project.findProperty("testBuildType") == it.name
+        shrinkResources = !project.hasProperty("disableOptimization") && !isUiTestBuildType
         minifyEnabled = !project.hasProperty("disableOptimization")
         proguardFiles = [getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro']
         testProguardFiles 'proguard-rules-android-test.pro'
@@ -234,6 +235,7 @@ android {
                 // is a band-aid solution and eventually we should try to find and fix the leaks
                 // instead. :)
                 forkEvery = 80
+                maxParallelForks = (project.findProperty("testForks") ?: "1").toInteger()
                 maxHeapSize = "3072m"
                 minHeapSize = "1024m"
             }
@@ -612,6 +614,7 @@ dependencies {
     implementation project(':components:lib-dataprotect')
     implementation project(':components:lib-state')
     implementation project(':components:lib-accelerometer-sensormanager')
+    implementation project(':components:lib-installation-blockstore')
     implementation project(':components:lib-integrity-googleplay')
     implementation project(':components:lib-llm-mlpa')
     implementation project(':components:lib-shake')
@@ -700,6 +703,7 @@ dependencies {
     testImplementation project(':components:support-test-libstate')
     testImplementation testFixtures(project(':components:support-utils'))
     testImplementation testFixtures(project(':components:feature-tabgroups-storage'))
+    testImplementation testFixtures(project(':components:feature-tabdata-coordinator'))
 
     testImplementation ComponentsDependencies.mozilla_appservices_full_megazord_libsForTests
 

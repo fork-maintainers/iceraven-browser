@@ -36,7 +36,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.R as materialR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import mozilla.components.browser.state.selector.pendingExtensionUpdatesNeedingAttention
 import mozilla.components.concept.engine.webextension.InstallationMethod
 import mozilla.components.feature.addons.Addon
 import mozilla.components.feature.addons.AddonManager
@@ -44,6 +47,7 @@ import mozilla.components.feature.addons.AddonManagerException
 import mozilla.components.feature.addons.R as addonsR
 import mozilla.components.feature.addons.ui.AddonsManagerAdapter
 import mozilla.components.feature.addons.ui.AddonsManagerAdapterDelegate
+import mozilla.components.lib.state.ext.consumeFlow
 import mozilla.components.support.base.log.logger.Logger
 import mozilla.components.support.ktx.android.view.hideKeyboard
 import org.mozilla.fenix.BrowserDirection
@@ -106,6 +110,7 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
                 }
             }
         }
+        observePendingExtensionUpdates()
     }
 
     private fun setupMenu() {
@@ -230,6 +235,16 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
         view?.hideKeyboard()
     }
 
+    // The add-on items show pending updates, which the adapter cannot detect, so redraw them when those change.
+    private fun observePendingExtensionUpdates() {
+        consumeFlow(requireComponents.core.store) { flow ->
+            flow
+                .map { it.pendingExtensionUpdatesNeedingAttention.keys }
+                .distinctUntilChanged()
+                .collect { adapter?.run { notifyItemRangeChanged(0, itemCount) } }
+        }
+    }
+
     override fun onDestroyView() {
         logger.info("Destroyed view for AddonsManagementFragment")
 
@@ -249,6 +264,8 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
                 onLearnMoreClicked = { link, addon ->
                     binding?.root?.openLearnMoreLink(link, addon)
                 },
+                onReviewUpdateClicked = { showPendingExtensionUpdate(requireComponents.core.store, it.id) },
+                onCancelUpdateClicked = { cancelPendingExtensionUpdate(requireComponents.core.store, it.id) },
             )
 
         val recyclerView = binding?.addOnsList
