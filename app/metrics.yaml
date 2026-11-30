@@ -15436,6 +15436,8 @@ nimbus_system:
       - chumphreys@mozilla.com
       - project-nimbus@mozilla.com
     expires: never
+    no_lint:
+      - UNKNOWN_PING_REFERENCED
     send_in_pings:
       - nimbus-targeting-context
     lifetime: application

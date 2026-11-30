@@ -8,7 +8,9 @@ cp -f automation/iceraven/assets/list.json android-components/components/feature
 search_engines=( startpage brave )
 for engine in "${search_engines[@]}"
 do
-  sed -i "44i\    \"$engine\"," android-components/components/feature/search/src/main/java/mozilla/components/feature/search/storage/SearchEngineReader.kt
+  # Add the engine to GENERAL_SEARCH_ENGINE_IDS, right after GOOGLE_ID (not at a fixed line, which moves between versions).
+  sed -i "/^internal val GENERAL_SEARCH_ENGINE_IDS =/,/^        GOOGLE_ID,\$/{/^        GOOGLE_ID,\$/a\        \"$engine\",
+}" android-components/components/feature/search/src/main/java/mozilla/components/feature/search/storage/SearchEngineReader.kt
 done
 
 # sed -i "s#gleanPythonEnvDir#// gleanPythonEnvDir#g" android-components/**/*.gradle
