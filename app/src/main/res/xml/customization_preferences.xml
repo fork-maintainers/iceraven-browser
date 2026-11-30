@@ -212,6 +212,11 @@
             android:summary="@string/preferences_hide_status_bar_description"
             android:title="@string/preferences_hide_status_bar" />
         <androidx.preference.SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="@string/pref_key_desktop_mode_follows_fold"
+            android:summary="@string/preferences_desktop_mode_follows_fold_description"
+            android:title="@string/preferences_desktop_mode_follows_fold" />
+        <androidx.preference.SwitchPreferenceCompat
             android:key="@string/pref_key_show_sign_in_button"
             android:title="@string/preferences_show_sign_in_button" />
         <androidx.preference.SwitchPreferenceCompat

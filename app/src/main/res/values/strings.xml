@@ -36,6 +36,10 @@
     <string name="preferences_hide_status_bar">Hide status bar</string>
     <!-- Description for the hide status bar preference in customization settings -->
     <string name="preferences_hide_status_bar_description">Hide the system status bar while browsing. Swipe down from the top of the screen to show it temporarily.</string>
+    <!-- Title for the preference in customization settings that turns desktop mode on when a foldable device is unfolded and off when it is folded -->
+    <string name="preferences_desktop_mode_follows_fold">Desktop mode when unfolded</string>
+    <!-- Description for the desktop mode when unfolded preference in customization settings -->
+    <string name="preferences_desktop_mode_follows_fold_description">Request desktop sites on a large screen, such as an unfolded foldable, and mobile sites on a small one. Applies to the current tab and new tabs.</string>
     <string name="preferences_suggest_shipped_domains">Show shipped domains suggestions</string>
     <string name="preferences_show_sign_in_button">Show Sign in button</string>
     <string name="preferences_enable_fission">Enable site isolation (Fission)</string>

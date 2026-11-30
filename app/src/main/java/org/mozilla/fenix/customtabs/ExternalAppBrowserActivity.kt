@@ -43,6 +43,8 @@ open class ExternalAppBrowserActivity : HomeActivity() {
         }
     }
 
+    override fun desktopModeTabId(): String? = getExternalTabId()
+
     override fun onDestroy() {
         super.onDestroy()
 
