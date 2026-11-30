@@ -66,7 +66,11 @@ class AccountUiView(
 
             // Signed-out.
         } else {
-            preferenceSignIn.isVisible = true
+            if (context.components.settings.shouldShowSignInButton) {
+                preferenceSignIn.isVisible = true
+            } else {
+                preferenceSignIn.isVisible = false
+            }
             preferenceFirefoxAccount.isVisible = false
             preferenceFirefoxAccountAuthError.isVisible = false
             accountPreferenceCategory.isVisible = false
