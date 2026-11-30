@@ -21,10 +21,14 @@ import org.mozilla.fenix.GleanMetrics.DesktopMode
  *
  * @param scope [CoroutineScope] used for writing settings changes to disk.
  * @param repository [DesktopModeRepository] used to interact with the desktop mode preference. feature is enabled.
+ * @param defaultDesktopModeOverride Returns the desktop mode to start with instead of the saved preference,
+ * or null to use the preference. Used by [FoldDesktopMode] so that loading the preference at startup does not
+ * undo the desktop mode it picked for the window size.
  */
 class DesktopModeMiddleware(
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO),
     private val repository: DesktopModeRepository,
+    private val defaultDesktopModeOverride: () -> Boolean? = { null },
 ) : Middleware<BrowserState, BrowserAction> {
 
     override fun invoke(
@@ -38,7 +42,9 @@ class DesktopModeMiddleware(
             InitAction -> {
                 scope.launch {
                     store.dispatch(
-                        DefaultDesktopModeAction.DesktopModeUpdated(newValue = repository.getDesktopBrowsingEnabled())
+                        DefaultDesktopModeAction.DesktopModeUpdated(
+                            newValue = defaultDesktopModeOverride() ?: repository.getDesktopBrowsingEnabled(),
+                        ),
                     )
                 }
             }

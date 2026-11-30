@@ -23,6 +23,7 @@ import androidx.preference.SwitchPreferenceCompat
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import mozilla.components.browser.state.action.DefaultDesktopModeAction
 import mozilla.components.feature.summarize.settings.SummarizationSettings
 import org.mozilla.fenix.FeatureFlags
 import org.mozilla.fenix.GleanMetrics.AppTheme
@@ -30,6 +31,8 @@ import org.mozilla.fenix.GleanMetrics.CustomizationSettings
 import org.mozilla.fenix.GleanMetrics.PullToRefreshInBrowser
 import org.mozilla.fenix.GleanMetrics.ToolbarSettings
 import org.mozilla.fenix.R
+import org.mozilla.fenix.browser.desktopmode.DefaultDesktopModeRepository
+import org.mozilla.fenix.browser.desktopmode.FoldDesktopMode
 import org.mozilla.fenix.components.toolbar.ToolbarPosition
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.e2e.setStatusBarHidden
@@ -483,6 +486,34 @@ class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFrag
                 val hidden = newValue as Boolean
                 context.components.settings.shouldHideStatusBar = hidden
                 activity?.setStatusBarHidden(hidden)
+                true
+            }
+        }
+
+        requirePreference<SwitchPreferenceCompat>(R.string.pref_key_desktop_mode_follows_fold).apply {
+            isChecked = context.components.settings.desktopModeFollowsFold
+            setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as Boolean
+                val components = context.components
+                components.settings.desktopModeFollowsFold = enabled
+                FoldDesktopMode.reset()
+                if (enabled) {
+                    FoldDesktopMode.sync(
+                        context = requireActivity(),
+                        store = components.core.store,
+                        settings = components.settings,
+                        tabId = components.core.store.state.selectedTabId,
+                    )
+                } else {
+                    // Go back to the user's saved default for new tabs. Open tabs keep their current mode.
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val savedDesktopMode =
+                            DefaultDesktopModeRepository(context.applicationContext).getDesktopBrowsingEnabled()
+                        components.core.store.dispatch(
+                            DefaultDesktopModeAction.DesktopModeUpdated(newValue = savedDesktopMode),
+                        )
+                    }
+                }
                 true
             }
         }

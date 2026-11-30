@@ -118,6 +118,7 @@ import org.mozilla.fenix.R
 import org.mozilla.fenix.ReleaseChannel
 import org.mozilla.fenix.browser.desktopmode.DefaultDesktopModeRepository
 import org.mozilla.fenix.browser.desktopmode.DesktopModeMiddleware
+import org.mozilla.fenix.browser.desktopmode.FoldDesktopMode
 import org.mozilla.fenix.components.search.ApplicationSearchMiddleware
 import org.mozilla.fenix.components.search.SearchMigration
 import org.mozilla.fenix.components.search.SearchWidgetMiddleware
@@ -393,7 +394,12 @@ class Core(
                 SaveToPDFMiddleware(context),
                 FxSuggestFactsMiddleware(),
                 FileUploadsDirCleanerMiddleware(fileUploadsDirCleaner),
-                DesktopModeMiddleware(repository = DefaultDesktopModeRepository(context = context)),
+                DesktopModeMiddleware(
+                    repository = DefaultDesktopModeRepository(context = context),
+                    defaultDesktopModeOverride = {
+                        FoldDesktopMode.defaultDesktopModeOverride(context.components.settings)
+                    },
+                ),
                 ApplicationSearchMiddleware(context),
                 SearchWidgetMiddleware(context),
                 // We are disabling automatically initializing translations so that we can control when

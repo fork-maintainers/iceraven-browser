@@ -200,10 +200,51 @@ class DesktopModeMiddlewareTest {
             assertEquals("settings_always_request_desktop_site", snapshot.single().name)
         }
 
+    @Test
+    fun `GIVEN a default desktop mode override WHEN the Store is initialized THEN the override is used instead of the preference`() =
+        runTest {
+            val middleware =
+                createMiddleware(
+                    scope = this,
+                    getDesktopBrowsingEnabled = { false },
+                    defaultDesktopModeOverride = { true },
+                )
+            val store =
+                BrowserStore(
+                    initialState = BrowserState(),
+                    middleware = listOf(middleware),
+                )
+
+            testScheduler.advanceUntilIdle()
+
+            assertEquals(true, store.state.desktopMode)
+        }
+
+    @Test
+    fun `GIVEN no default desktop mode override WHEN the Store is initialized THEN the preference is used`() =
+        runTest {
+            val middleware =
+                createMiddleware(
+                    scope = this,
+                    getDesktopBrowsingEnabled = { true },
+                    defaultDesktopModeOverride = { null },
+                )
+            val store =
+                BrowserStore(
+                    initialState = BrowserState(),
+                    middleware = listOf(middleware),
+                )
+
+            testScheduler.advanceUntilIdle()
+
+            assertEquals(true, store.state.desktopMode)
+        }
+
     private fun createMiddleware(
         scope: CoroutineScope,
         getDesktopBrowsingEnabled: () -> Boolean = { false },
         updateDesktopBrowsingEnabled: (Boolean) -> Boolean = { true },
+        defaultDesktopModeOverride: () -> Boolean? = { null },
     ) =
         DesktopModeMiddleware(
             scope = scope,
@@ -212,6 +253,7 @@ class DesktopModeMiddlewareTest {
                     getDesktopBrowsingEnabled = getDesktopBrowsingEnabled,
                     updateDesktopBrowsingEnabled = updateDesktopBrowsingEnabled,
                 ),
+            defaultDesktopModeOverride = defaultDesktopModeOverride,
         )
 
     private fun createRepository(

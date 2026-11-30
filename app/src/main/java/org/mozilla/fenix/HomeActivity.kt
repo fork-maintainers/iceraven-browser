@@ -116,6 +116,7 @@ import org.mozilla.fenix.browser.BrowserFragmentDirections
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.browser.browsingmode.BrowsingModeManager
 import org.mozilla.fenix.browser.browsingmode.DefaultBrowsingModeManager
+import org.mozilla.fenix.browser.desktopmode.FoldDesktopMode
 import org.mozilla.fenix.components.DefaultHomepageAsANewTabPreferenceRepository
 import org.mozilla.fenix.components.DefaultShortcutManagerCompatWrapper
 import org.mozilla.fenix.components.accounts.FenixFxAEntryPoint
@@ -859,6 +860,7 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
         breadcrumb(message = "onResume()")
 
         hideStatusBarIfNeeded()
+        syncDesktopModeWithFold()
 
         binding.root.doOnLayout {
             if (browsingModeManager.mode.isPrivate) {
@@ -1068,7 +1070,25 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
         components.appStore.dispatch(
             AppAction.OrientationChange(orientation = OrientationMode.fromInteger(newConfig.orientation))
         )
+
+        syncDesktopModeWithFold()
     }
+
+    /**
+     * Turns desktop mode on or off if the user asked for it to follow the window size and the window changed
+     * between small and large, for example when a foldable is folded or unfolded.
+     */
+    private fun syncDesktopModeWithFold() {
+        FoldDesktopMode.sync(
+            context = this,
+            store = components.core.store,
+            settings = components.settings,
+            tabId = desktopModeTabId(),
+        )
+    }
+
+    /** The tab whose desktop mode follows the window size: the selected tab, or the custom tab of a subclass. */
+    protected open fun desktopModeTabId(): String? = components.core.store.state.selectedTabId
 
     final override fun recreate() {
         // Diagnostic breadcrumb for "Display already aquired" crash:

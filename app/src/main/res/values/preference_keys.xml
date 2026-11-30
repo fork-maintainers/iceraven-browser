@@ -595,6 +595,7 @@
     <string name="pref_key_other_customization_category" translatable="false">pref_key_other_customization_category</string>
     <string name="pref_key_show_fullscreen_toast" translatable="false">pref_key_show_fullscreen_toast</string>
     <string name="pref_key_hide_status_bar" translatable="false">pref_key_hide_status_bar</string>
+    <string name="pref_key_desktop_mode_follows_fold" translatable="false">pref_key_desktop_mode_follows_fold</string>
     <string name="pref_key_suggest_shipped_domains" translatable="false">pref_key_suggest_shipped_domains</string>
     <string name="pref_key_show_sign_in_button" translatable="false">pref_key_show_sign_in_button</string>
     <string name="pref_key_enable_fission" translatable="false">pref_key_enable_fission</string>

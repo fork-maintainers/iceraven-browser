@@ -1683,6 +1683,15 @@ class Settings(
         default = false,
     )
 
+    /**
+     * Whether desktop mode follows the window size: on for a large window (a foldable unfolded),
+     * off for a small one (folded). See [org.mozilla.fenix.browser.desktopmode.FoldDesktopMode].
+     */
+    var desktopModeFollowsFold by booleanPreference(
+        appContext.getPreferenceKey(R.string.pref_key_desktop_mode_follows_fold),
+        default = false,
+    )
+
     var shouldSuggestShippedDomains by booleanPreference(
         appContext.getPreferenceKey(R.string.pref_key_suggest_shipped_domains),
         default = true,
