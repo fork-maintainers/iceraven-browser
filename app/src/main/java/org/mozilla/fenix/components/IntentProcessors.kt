@@ -94,7 +94,7 @@ class IntentProcessors(
     val passwordManagerIntentProcessor by lazy {
         PasswordManagerIntentProcessor()
     }
-    val addonInstallIntentProcessor by lazyMonitored {
+    val addonInstallIntentProcessor by lazy {
         AddonInstallIntentProcessor(context, engine)
     }
 }
