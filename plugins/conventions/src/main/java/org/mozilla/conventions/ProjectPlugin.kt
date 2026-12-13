@@ -4,7 +4,14 @@
 
 package org.mozilla.conventions
 
+import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.FilterConfiguration
 import org.gradle.api.Action
+import org.gradle.api.GradleException
+import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
@@ -31,20 +38,28 @@ import org.gradle.api.specs.Spec
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.javadoc.Javadoc
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.TestDescriptor
 import org.gradle.api.tasks.testing.TestListener
 import org.gradle.api.tasks.testing.TestOutputEvent
 import org.gradle.api.tasks.testing.TestOutputListener
 import org.gradle.api.tasks.testing.TestResult
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.register
+import org.gradle.kotlin.dsl.withType
 import org.gradle.process.CommandLineArgumentProvider
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.mozilla.conventions.ktfmt.configureKtfmt
+import java.io.DataInputStream
+import java.io.EOFException
 import java.io.File
 import java.util.concurrent.Callable
 import java.util.zip.ZipFile
 
 class ProjectPlugin : Plugin<Project> {
-    @Suppress("UNCHECKED_CAST")
     override fun apply(project: Project) {
         val mozilla = project.extensions.create("mozilla", ProjectExtension::class.java)
         mozilla.androidComponentsProject.convention(false)
@@ -54,10 +69,10 @@ class ProjectPlugin : Plugin<Project> {
         mozilla.detektReports.convention(emptyMap())
 
         val extraProperties = project.gradle.extensions.extraProperties
-        val mozconfig = extraProperties["mozconfig"] as Map<String, Any>
+        val mozconfig = extraProperties["mozconfig"] as Map<*, *>
         val topsrcdir = mozconfig["topsrcdir"] as String
         val topobjdir = mozconfig["topobjdir"] as String
-        val substs = mozconfig["substs"] as Map<String, Any>
+        val substs = mozconfig["substs"] as Map<*, *>
         val configureMavenRepositories = extraProperties["configureMavenRepositories"] as groovy.lang.Closure<*>
 
         project.repositories.apply {
@@ -69,16 +84,19 @@ class ProjectPlugin : Plugin<Project> {
         configureJniKeepDebugSymbols(project)
         configureKotlinCompilerMessageReformatting(project)
         configureKotlinWarningsAsErrors(project)
+        configureJvmTarget(project)
+        configureJavacLint(project)
         configureAndroidBuildToolsVersion(project, substs)
-        configureKotlinJvmToolchain(project)
         configureAppServicesSubstitution(project, extraProperties, substs)
         configureGleanSubstitution(project, extraProperties)
         configureGleanVersionResolution(project)
         configureKtfmt(project, mozilla)
         configureDetekt(project, mozilla)
         configureAndroidComponentsLint(project, mozilla, topsrcdir)
+        configureRoomImplementationCheck(project)
         configureUnitTests(project)
         configurePackagingResourcesExcludes(project)
+        configureBuildMetadata(project)
         registerPrintVariantsTask(project)
         configureNativeLibsForTests(project, substs)
     }
@@ -108,14 +126,10 @@ class ProjectPlugin : Plugin<Project> {
     // implicit behaviour. Our projects do not specify the `ndkVersion` for our main Android builds
     // and so stripping would otherwise fail with a warning. Note that gecko builds themselves will
     // already strip the *.so files when compiled as release targets.
-    @Suppress("UNCHECKED_CAST")
     private fun configureJniKeepDebugSymbols(project: Project) {
         val action = Action<AppliedPlugin> {
-            val android = project.extensions.getByName("android")
-            val packaging = android.javaClass.getMethod("getPackaging").invoke(android)
-            val jniLibs = packaging.javaClass.getMethod("getJniLibs").invoke(packaging)
-            val keepDebugSymbols = jniLibs.javaClass.getMethod("getKeepDebugSymbols").invoke(jniLibs)
-            (keepDebugSymbols as MutableSet<String>).add("**/*.so")
+            val android = project.extensions.getByType<CommonExtension>()
+            android.packaging.jniLibs.keepDebugSymbols.add("**/*.so")
         }
         project.pluginManager.withPlugin("com.android.library", action)
         project.pluginManager.withPlugin("com.android.application", action)
@@ -126,7 +140,7 @@ class ProjectPlugin : Plugin<Project> {
     private fun configureAppServicesSubstitution(
         project: Project,
         extraProperties: org.gradle.api.plugins.ExtraPropertiesExtension,
-        substs: Map<String, Any>,
+        substs: Map<*, *>,
     ) {
         // Only substitute when the a-s subprojects are part of this Gradle build:
         // either :geckoview is included (so the a-s subprojects are too), or we're
@@ -163,7 +177,7 @@ class ProjectPlugin : Plugin<Project> {
     // Extract native libs from libsForTests JARs so transitive .so dependencies
     // (e.g. libmozsqlite3.so needed by libmegazord.so) can be found by the OS
     // dynamic linker during JVM unit tests.
-    private fun configureNativeLibsForTests(project: Project, substs: Map<String, Any>) {
+    private fun configureNativeLibsForTests(project: Project, substs: Map<*, *>) {
         if (substs["DOWNLOAD_ALL_GRADLE_DEPENDENCIES"].isTruthy()) {
             return
         }
@@ -298,11 +312,7 @@ class ProjectPlugin : Plugin<Project> {
             Regex("""([ew]): (.+): \((\d+), (\d+)\): (.*)"""),
         )
 
-        project.tasks.configureEach {
-            if (!this::class.java.name.startsWith("org.jetbrains.kotlin.gradle.tasks.KotlinCompile")) {
-                return@configureEach
-            }
-
+        project.tasks.withType<KotlinCompile>().configureEach {
             // Translate Kotlin messages like "w: ..." and "e: ..." into
             // "...: warning: ..." and "...: error: ...", to make Treeherder understand.
             val listener = StandardOutputListener { message ->
@@ -340,39 +350,78 @@ class ProjectPlugin : Plugin<Project> {
     }
 
     private fun configureKotlinWarningsAsErrors(project: Project) {
-        project.tasks.configureEach {
-            if (!this::class.java.name.startsWith("org.jetbrains.kotlin.gradle.tasks.KotlinCompile")) {
-                return@configureEach
+        project.tasks.withType<KotlinCompile>().configureEach {
+            compilerOptions {
+                allWarningsAsErrors.set(true)
             }
-            val compilerOptions = this::class.java.getMethod("getCompilerOptions").invoke(this)
-            val allWarningsAsErrors = compilerOptions::class.java.getMethod("getAllWarningsAsErrors").invoke(compilerOptions)
-            allWarningsAsErrors::class.java.getMethod("set", Any::class.java).invoke(allWarningsAsErrors, true)
         }
     }
 
-    private fun configureAndroidBuildToolsVersion(project: Project, substs: Map<String, Any>) {
+    private fun configureJvmTarget(project: Project) {
+        val javaVersion = JavaVersion.VERSION_17
+        project.pluginManager.withPlugin("com.android.base") {
+            project.extensions.getByType<CommonExtension>().compileOptions.apply {
+                sourceCompatibility = javaVersion
+                targetCompatibility = javaVersion
+            }
+        }
+        project.pluginManager.withPlugin("java") {
+            project.tasks.withType<JavaCompile>().configureEach {
+                options.release.set(javaVersion.majorVersion.toInt())
+            }
+            project.tasks.withType<KotlinCompile>().configureEach {
+                compilerOptions.freeCompilerArgs.add("-Xjdk-release=${javaVersion.majorVersion}")
+            }
+        }
+        project.tasks.withType<KotlinCompile>().configureEach {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.fromTarget(javaVersion.majorVersion))
+            }
+        }
+        if (project.providers.environmentVariable("MOZ_AUTOMATION").isPresent) {
+            val javaMajor = javaVersion.majorVersion.toInt()
+            project.tasks.withType<JavaCompile>().configureEach {
+                val classes = destinationDirectory
+                doLast { checkClassFileVersions(classes.get().asFile, javaMajor) }
+            }
+            project.tasks.withType<KotlinCompile>().configureEach {
+                val classes = destinationDirectory
+                doLast { checkClassFileVersions(classes.get().asFile, javaMajor) }
+            }
+        }
+        project.tasks.withType<Javadoc>().configureEach {
+            options.source = javaVersion.majorVersion
+        }
+    }
+
+    private fun configureJavacLint(project: Project) {
+        project.tasks.withType<JavaCompile>().configureEach {
+            options.compilerArgs.addAll(
+                listOf(
+                    // Turn on all warnings, except...
+                    "-Xlint:all",
+                    // Deprecation, because we do use deprecated API for compatibility.
+                    "-Xlint:-deprecation",
+                    // Classfile, because it only reports defects in third-party class files, such as
+                    // media3 referencing annotations it doesn't ship, which we can't fix.
+                    "-Xlint:-classfile",
+                    "-Werror",
+                ),
+            )
+        }
+        project.pluginManager.withPlugin("com.android.base") {
+            project.tasks.withType<JavaCompile>().configureEach {
+                // AGP's generated BuildConfig.java has a dangling doc comment.
+                // https://issuetracker.google.com/issues/567587949
+                options.compilerArgs.add("-Xlint:-dangling-doc-comments")
+            }
+        }
+    }
+
+    private fun configureAndroidBuildToolsVersion(project: Project, substs: Map<*, *>) {
         val buildToolsVersion = substs["ANDROID_BUILD_TOOLS_VERSION"] as String
-
-        // Use android plugin id string and reflection to avoid classloader isolation issues
         project.pluginManager.withPlugin("com.android.base") {
-            val android = project.extensions.findByName("android") ?: return@withPlugin
-            android::class.java.getMethod("setBuildToolsVersion", String::class.java)
-                .invoke(android, buildToolsVersion)
-        }
-    }
-
-    // Reads rootProject extra properties; IsolatedProject does not expose extensions/extraProperties.
-    @Suppress("GradleProjectIsolation")
-    private fun configureKotlinJvmToolchain(project: Project) {
-        // Wait for Android plugin first to ensure Java plugin extension exists
-        project.pluginManager.withPlugin("com.android.base") {
-            project.pluginManager.withPlugin("org.jetbrains.kotlin.android") {
-                val kotlin = project.extensions.findByName("kotlin") ?: return@withPlugin
-                val config = project.rootProject.extensions.extraProperties["config"] ?: return@withPlugin
-                val jvmTargetCompatibility = config.javaClass.getField("jvmTargetCompatibility").get(config) as Int
-                kotlin::class.java.getMethod("jvmToolchain", Integer.TYPE)
-                    .invoke(kotlin, jvmTargetCompatibility)
-            }
+            project.extensions.getByType<CommonExtension>().buildToolsVersion = buildToolsVersion
         }
     }
 
@@ -539,31 +588,23 @@ class ProjectPlugin : Plugin<Project> {
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
+    @Suppress("DEPRECATION") // `sarifReport` and `sarifOutput` are deprecated
     private fun configureAndroidComponentsLint(project: Project, mozilla: ProjectExtension, topsrcdir: String) {
         val action = Action<AppliedPlugin> {
-            if (!mozilla.androidComponentsProject.get()) {
-                return@Action
-            }
-            val sarifOutput = File(
+            if (!mozilla.androidComponentsProject.get()) return@Action
+
+            val sarifOutputFile = File(
                 topsrcdir,
                 "android-components/build/reports/lint/lint-report-${project.name}.sarif.json",
             )
-            val android = project.extensions.getByName("android")
-            val lint = android.javaClass.getMethod("getLint").invoke(android)
-            lint.javaClass.getMethod("setBaseline", File::class.java)
-                .invoke(lint, project.file("lint-baseline.xml"))
-            lint.javaClass.getMethod("setWarningsAsErrors", Boolean::class.javaPrimitiveType)
-                .invoke(lint, true)
-            lint.javaClass.getMethod("setAbortOnError", Boolean::class.javaPrimitiveType)
-                .invoke(lint, false)
-            lint.javaClass.getMethod("setSarifReport", Boolean::class.javaPrimitiveType)
-                .invoke(lint, true)
-            lint.javaClass.getMethod("setSarifOutput", File::class.java)
-                .invoke(lint, sarifOutput)
-            val disable = lint.javaClass.getMethod("getDisable").invoke(lint) as MutableSet<String>
-            disable.addAll(
-                listOf(
+            val android = project.extensions.getByType<CommonExtension>()
+            with(android.lint) {
+                baseline = project.file("lint-baseline.xml")
+                warningsAsErrors = true
+                abortOnError = false
+                sarifReport = true
+                sarifOutput = sarifOutputFile
+                disable += listOf(
                     "MissingTranslation",
                     "ExtraTranslation",
                     "MissingDefaultResource",
@@ -576,11 +617,32 @@ class ProjectPlugin : Plugin<Project> {
                     // "We do not impose rules on locales"
                     // https://github.com/mozilla-mobile/android-components/pull/11069
                     "TypographyDashes",
-                ),
-            )
+                )
+            }
         }
         project.pluginManager.withPlugin("com.android.library", action)
         project.pluginManager.withPlugin("com.android.application", action)
+    }
+
+    private fun configureRoomImplementationCheck(project: Project) {
+        project.pluginManager.withPlugin("com.google.devtools.ksp") {
+            val schemas = project.file("schemas")
+            val kspOutputs = project.layout.buildDirectory.dir("generated/ksp").get().asFile
+            val kspTask = Regex("ksp(\\w+)Kotlin")
+            project.tasks.configureEach {
+                val variant = kspTask.matchEntire(name)?.groupValues?.get(1)?.replaceFirstChar { it.lowercase() }
+                if (variant == null || variant.contains("Test")) return@configureEach
+                doLast {
+                    val missing = missingRoomImplementations(
+                        schemas.listFiles().orEmpty().filter { it.isDirectory }.map { it.name },
+                        File(kspOutputs, variant).walk().filter { it.isFile }.map { it.name }.toList(),
+                    )
+                    if (missing.isNotEmpty()) {
+                        throw GradleException("$path ran but Room generated no implementation for ${missing.joinToString()}")
+                    }
+                }
+            }
+        }
     }
 
     private fun configureUnitTests(project: Project) {
@@ -591,6 +653,7 @@ class ProjectPlugin : Plugin<Project> {
                 systemProperty("robolectric.logging", "stdout")
                 systemProperty("logging.test-mode", "true")
                 systemProperty("javax.net.ssl.trustStoreType", "JKS")
+                jvmArgs("--enable-native-access=ALL-UNNAMED")
                 if (automation) {
                     systemProperty(
                         "robolectric.dependency.dir",
@@ -607,95 +670,78 @@ class ProjectPlugin : Plugin<Project> {
                 addTestListener(listener)
                 addTestOutputListener(listener)
             }
+
+            val libs = project.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+            val espresso = libs.findLibrary("androidx-test-espresso-core").get().get()
+            val espressoNotation = "${espresso.module}:${espresso.versionConstraint.requiredVersion}"
+            project.configurations.matching { it.name == "testImplementation" }.configureEach {
+                project.dependencies.constraints.add(name, espressoNotation)
+            }
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
+    /**
+     * Applies the packaging resources exclusions for Android library and application projects
+     */
     private fun configurePackagingResourcesExcludes(project: Project) {
         val action = Action<AppliedPlugin> {
-            val android = project.extensions.getByName("android")
-            val packaging = android.javaClass.getMethod("getPackaging").invoke(android)
-            val resources = packaging.javaClass.getMethod("getResources").invoke(packaging)
-            val excludes = resources.javaClass.getMethod("getExcludes").invoke(resources) as MutableSet<String>
-            excludes.addAll(listOf("META-INF/LICENSE.md", "META-INF/LICENSE-notice.md"))
+            val android = project.extensions.getByType<CommonExtension>()
+            android.packaging.resources.excludes.addAll(listOf("META-INF/LICENSE.md", "META-INF/LICENSE-notice.md"))
         }
         project.pluginManager.withPlugin("com.android.library", action)
         project.pluginManager.withPlugin("com.android.application", action)
     }
 
-    @Suppress("UNCHECKED_CAST")
+    /**
+     * Adds the `build-metadata.properties` asset to minified application variants.
+     */
+    private fun configureBuildMetadata(project: Project) {
+        project.pluginManager.withPlugin("com.android.application") {
+            val androidComponents = project.extensions.getByType<ApplicationAndroidComponentsExtension>()
+            androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+                if (!variant.isMinifyEnabled) return@onVariants
+                val task = project.tasks.register<WriteBuildMetadata>(
+                    "writeBuildMetadata${variant.name.replaceFirstChar { it.uppercase() }}",
+                ) {
+                    mappingFile.set(variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE))
+                }
+                variant.sources.assets?.addGeneratedSourceDirectory(task, WriteBuildMetadata::outputDir)
+            }
+        }
+    }
+
     private fun registerPrintVariantsTask(project: Project) {
         project.pluginManager.withPlugin("com.android.application") {
             val outputFile = project.file("build/printVariants.json")
             val variants = mutableListOf<Map<String, Any?>>()
 
-            // Only collect variant metadata when printVariants is actually being run. onVariants is a
-            // configuration-time callback (unlike the legacy applicationVariants collection, which we could
-            // wrap in a lazy provider resolved at execution), so gating its registration keeps the
-            // reflection out of every other build that configures this project.
+            // onVariants is a configuration-time callback, so only collect variant metadata when
+            // printVariants is actually being run.
             val wantsPrintVariants = project.gradle.startParameter.taskNames.any {
                 it.substringAfterLast(':') == "printVariants"
             }
             if (wantsPrintVariants) {
-                val androidComponents = project.extensions.getByName("androidComponents")
-                val android = project.extensions.getByName("android")
-                val buildTypes = android.javaClass.getMethod("getBuildTypes").invoke(android)
+                val buildTypes = project.extensions.getByType<ApplicationExtension>().buildTypes
+                val androidComponents = project.extensions.getByType<ApplicationAndroidComponentsExtension>()
 
-                // Collect variant metadata via the new androidComponents.onVariants API (the legacy
-                // applicationVariants API is removed in AGP 9). We go through reflection because this
-                // convention plugin has no runtime dependency on the Android Gradle plugin; its types are
-                // loaded from the consuming project's classloader. The APK file name is reconstructed from
-                // the flavor/ABI/build type since the new VariantOutput no longer exposes the output file.
-                val collectVariant = { variant: Any ->
-                    val variantName = variant.javaClass.getMethod("getName").invoke(variant) as String
-                    val buildType = variant.javaClass.getMethod("getBuildType").invoke(variant) as String?
-                    val flavorName = variant.javaClass.getMethod("getFlavorName").invoke(variant) as String?
-                    val flavorPrefix = if (!flavorName.isNullOrEmpty()) "$flavorName-" else ""
+                // The APK file name is reconstructed from the flavor/ABI/build type since VariantOutput
+                // does not expose the output file.
+                androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+                    val buildType = variant.buildType
+                    val flavorPrefix = if (!variant.flavorName.isNullOrEmpty()) "${variant.flavorName}-" else ""
                     // AGP appends "-unsigned" to APKs whose build type has no signing config.
-                    val signed = buildTypes.javaClass.getMethod("getByName", String::class.java)
-                        .invoke(buildTypes, buildType)
-                        .let { it.javaClass.getMethod("getSigningConfig").invoke(it) != null }
+                    val signed = buildTypes.getByName(requireNotNull(buildType)).signingConfig != null
                     val signedSuffix = if (signed) "" else "-unsigned"
-                    val outputs = variant.javaClass.getMethod("getOutputs").invoke(variant) as Iterable<*>
 
-                    val apks = outputs.map { output ->
-                        val filters = output!!.javaClass.getMethod("getFilters").invoke(output) as Iterable<*>
-                        val abi = filters
-                            .firstOrNull { f ->
-                                val filterType = f!!.javaClass.getMethod("getFilterType").invoke(f)
-                                (filterType as Enum<*>).name == "ABI"
-                            }
-                            ?.let { f -> f!!.javaClass.getMethod("getIdentifier").invoke(f) as String }
+                    val apks = variant.outputs.map { output ->
+                        val abi = output.filters
+                            .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                            ?.identifier
                             ?: "universal"
                         mapOf("abi" to abi, "fileName" to "app-$flavorPrefix$abi-$buildType$signedSuffix.apk")
-                    }.sortedBy { it["abi"] as String }
-                    variants.add(mapOf("apks" to apks, "build_type" to buildType, "name" to variantName))
+                    }.sortedBy { it["abi"] }
+                    variants.add(mapOf("apks" to apks, "build_type" to buildType, "name" to variant.name))
                 }
-
-                val selector = androidComponents.javaClass.getMethod("selector").invoke(androidComponents)
-                val allSelector = selector.javaClass.getMethod("all").invoke(selector)
-                // onVariants(VariantSelector, (Variant) -> Unit). The callback is a Kotlin function type;
-                // build the proxy from the method's own parameter type so it is loaded by the same
-                // (Android Gradle plugin) classloader the method expects.
-                val onVariants = androidComponents.javaClass.methods.first {
-                    it.name == "onVariants" &&
-                        it.parameterCount == 2 &&
-                        it.parameterTypes[1].name == "kotlin.jvm.functions.Function1"
-                }
-                val callbackType = onVariants.parameterTypes[1]
-                val callback = java.lang.reflect.Proxy.newProxyInstance(
-                    callbackType.classLoader,
-                    arrayOf(callbackType),
-                ) { _, method, args ->
-                    when (method.name) {
-                        "invoke" -> { collectVariant(args!![0]!!); Unit }
-                        "equals" -> false
-                        "hashCode" -> 0
-                        "toString" -> "printVariantsCollector"
-                        else -> null
-                    }
-                }
-                onVariants.invoke(androidComponents, allSelector, callback)
             }
 
             project.tasks.register("printVariants") {
@@ -783,5 +829,35 @@ abstract class ExtractNativeLibsForTests : TransformAction<ExtractNativeLibsForT
                     }
                 }
         }
+    }
+}
+
+/**
+ * Returns the Room databases, named by their exported schema directories (fully qualified class names), that have
+ * no `_Impl` class among [generatedFiles], the file names KSP generated for one variant.
+ */
+internal fun missingRoomImplementations(databases: List<String>, generatedFiles: List<String>): List<String> {
+    val generated = generatedFiles.map { it.substringBeforeLast('.') }
+    return databases.filterNot { database ->
+        val impl = "${database.substringAfterLast('.')}_Impl"
+        generated.any { it == impl || it.endsWith("_$impl") }
+    }
+}
+
+internal fun checkClassFileVersions(dir: File, javaMajor: Int) {
+    // Class file major version 61 is Java 17: https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-4.html#jvms-4.1
+    val max = javaMajor + 44
+    val tooNew = dir.walk().filter { it.isFile && it.extension == "class" }.mapNotNull { file ->
+        val version = DataInputStream(file.inputStream()).use {
+            try {
+                if (it.readInt() == 0xCAFEBABE.toInt()) { it.readUnsignedShort(); it.readUnsignedShort() } else null
+            } catch (e: EOFException) {
+                null
+            }
+        } ?: throw GradleException("$file is not a class file")
+        if (version > max) "$file: class file version $version" else null
+    }.toList()
+    if (tooNew.isNotEmpty()) {
+        throw GradleException("Class files newer than version $max (Java $javaMajor):\n" + tooNew.joinToString("\n"))
     }
 }
