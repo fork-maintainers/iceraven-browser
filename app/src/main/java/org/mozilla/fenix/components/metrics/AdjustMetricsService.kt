@@ -5,6 +5,7 @@
 package org.mozilla.fenix.components.metrics
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
 import com.adjust.sdk.Adjust
 import kotlinx.coroutines.CoroutineScope

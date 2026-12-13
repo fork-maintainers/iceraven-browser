@@ -26,7 +26,4 @@ object FeatureFlags {
      * ⚠️ DO NOT MODIFY THIS FLAG IN PRODUCTION.
      */
     val onboardingFeatureEnabled = !Config.channel.isDebug
-
-    /** Enables haptic feedback during onboarding. */
-    val onboardingHapticsEnabled = Config.channel.isNightlyOrDebug
 }

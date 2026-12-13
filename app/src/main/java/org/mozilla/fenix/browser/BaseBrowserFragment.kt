@@ -38,6 +38,7 @@ import androidx.core.text.HtmlCompat
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
@@ -178,6 +179,7 @@ import org.mozilla.fenix.bindings.SummarizeToolbarCFRBinding
 import org.mozilla.fenix.biometricauthentication.AuthenticationStatus
 import org.mozilla.fenix.biometricauthentication.BiometricAuthenticationManager
 import org.mozilla.fenix.browser.applinks.AppLinksPromptFragment
+import org.mozilla.fenix.browser.applinks.BrowserFirstHosts
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.browser.browsingmode.BrowsingModeObserver
 import org.mozilla.fenix.browser.permissions.FenixSitePermissionLearnMoreUrlProvider
@@ -248,9 +250,13 @@ import org.mozilla.fenix.settings.downloads.DownloadLocationManager
 import org.mozilla.fenix.snackbar.FenixSnackbarDelegate
 import org.mozilla.fenix.snackbar.SnackbarBinding
 import org.mozilla.fenix.tabgroups.TabGroupsStrip
+import org.mozilla.fenix.tabgroups.navigateToExpandedTabGroup
+import org.mozilla.fenix.tabgroups.strip.TabGroupsStripScrollViewModel
+import org.mozilla.fenix.tabgroups.strip.observeSelectedTabForNavigation
 import org.mozilla.fenix.tabgroups.strip.redux.TabGroupsStripAction
 import org.mozilla.fenix.tabgroups.strip.redux.TabGroupsStripMiddleware
 import org.mozilla.fenix.tabgroups.strip.redux.TabGroupsStripStore
+import org.mozilla.fenix.tabgroups.strip.redux.TabGroupsStripTelemetryMiddleware
 import org.mozilla.fenix.tabstray.ext.toDisplayTitle
 import org.mozilla.fenix.tabstray.redux.state.Page
 import org.mozilla.fenix.theme.FirefoxTheme
@@ -320,6 +326,7 @@ abstract class BaseBrowserFragment :
     private val contextMenuFeature = ViewBoundFeatureWrapper<ContextMenuFeature>()
     private val downloadsFeature = ViewBoundFeatureWrapper<DownloadsFeature>()
     private val appLinksFeature = ViewBoundFeatureWrapper<AppLinksFeature>()
+    private val browserFirstHosts by lazy { BrowserFirstHosts(requireComponents.settings) }
     private val shareResourceFeature = ViewBoundFeatureWrapper<ShareResourceFeature>()
     private val copyDownloadsFeature = ViewBoundFeatureWrapper<CopyDownloadFeature>()
     private val promptsFeature = ViewBoundFeatureWrapper<PromptFeature>()
@@ -423,13 +430,9 @@ abstract class BaseBrowserFragment :
         binding.engineView.setActivityContext(originalContext)
 
         startForResult = registerForActivityResult { result ->
-            listOf(
-                    promptsFeature,
-                    webAuthnFeature,
-                )
-                .any {
-                    it.onActivityResult(PIN_REQUEST, result.data, result.resultCode)
-                }
+            for (feature in listOf(promptsFeature, webAuthnFeature)) {
+                if (feature.onActivityResult(PIN_REQUEST, result.data, result.resultCode)) break
+            }
         }
 
         // DO NOT MOVE ANYTHING BELOW THIS addMarker CALL!
@@ -455,13 +458,10 @@ abstract class BaseBrowserFragment :
                     fragmentManager = parentFragmentManager,
                     sessionId = customTabSessionId,
                     dialog = appLinksPromptDialog(),
-                    launchInApp = { _ -> requireComponents.settings.shouldOpenLinksInApp(customTabSessionId != null) },
+                    launchInApp = ::shouldLaunchAppLinkInApp,
                     loadUrlUseCase = requireComponents.useCases.sessionUseCases.loadUrl,
-                    shouldPrompt = { _ -> requireComponents.settings.shouldPromptOpenLinksInApp() },
-                    alwaysOpenCheckboxAction = {
-                        requireComponents.settings.openLinksInExternalApp =
-                            requireContext().getString(R.string.pref_key_open_links_in_apps_always)
-                    },
+                    shouldPrompt = ::shouldPromptAppLink,
+                    alwaysOpenCheckboxAction = ::setAlwaysOpenInAppPreferences,
                     failedToLaunchAction = { fallbackUrl ->
                         fallbackUrl?.let {
                             val appLinksUseCases = requireComponents.useCases.appLinksUseCases
@@ -475,12 +475,7 @@ abstract class BaseBrowserFragment :
             view = binding.root,
         )
 
-        if (customTabSessionId == null) {
-            // We currently only need this observer to navigate to home
-            // in case all tabs have been removed on startup. No need to
-            // this if we have a known session to display.
-            observeRestoreComplete(requireComponents.core.store, findNavController())
-        }
+        observeTabState()
 
         browsingModeObserver.set(
             feature =
@@ -494,12 +489,6 @@ abstract class BaseBrowserFragment :
             owner = viewLifecycleOwner,
             view = view,
         )
-
-        observeTabSelection(requireComponents.core.store)
-
-        if (customTabSessionId == null) {
-            tabGroupsStripStore.dispatch(TabGroupsStripAction.InitializeDataObservation)
-        }
 
         observePrivateModeLock {
             findNavController()
@@ -1208,6 +1197,15 @@ abstract class BaseBrowserFragment :
                             override val onSelectCreditCard = {
                                 showBiometricPrompt(context)
                             }
+                            override val isSecurityCodeSaveEnabled = {
+                                context.components.settings.isCreditCardSecurityCodeEnabled
+                            }
+                            override val saveSecurityCode = {
+                                context.components.settings.shouldSaveCreditCardSecurityCode
+                            }
+                            override val onSaveSecurityCodeChanged = { enabled: Boolean ->
+                                context.components.settings.shouldSaveCreditCardSecurityCode = enabled
+                            }
                         },
                     addressDelegate =
                         object : AddressDelegate {
@@ -1706,13 +1704,49 @@ abstract class BaseBrowserFragment :
                 listOf(
                     TabGroupsStripMiddleware(
                         tabDataCoordinator = requireComponents.tabDataCoordinator,
+                        isHomepageAsNewTabEnabled = { context?.components?.settings?.enableHomepageAsNewTab ?: false },
+                        expandGroup = { navigateToExpandedTabGroup(it) },
                         scope = lifecycleScope,
-                    )
+                    ),
+                    TabGroupsStripTelemetryMiddleware(
+                        isHomepageAsNewTabEnabled = { context?.components?.settings?.enableHomepageAsNewTab ?: false }
+                    ),
                 )
         )
     }
 
-    private fun buildTabGroupsStrip(): @Composable () -> Unit = { TabGroupsStrip(store = tabGroupsStripStore) }
+    private val tabGroupsStripScrollViewModel: TabGroupsStripScrollViewModel by activityViewModels()
+
+    private fun buildTabGroupsStrip(): @Composable () -> Unit = {
+        TabGroupsStrip(
+            store = tabGroupsStripStore,
+            listState = tabGroupsStripScrollViewModel.listState,
+            showAddButton = requireComponents.settings.enableHomepageAsNewTab,
+        )
+    }
+
+    private fun observeTabState() {
+        if (customTabSessionId == null) {
+            // We currently only need this observer to navigate to home
+            // in case all tabs have been removed on startup. No need to
+            // this if we have a known session to display.
+            observeRestoreComplete(requireComponents.core.store, findNavController())
+        }
+
+        observeTabSelection(requireComponents.core.store)
+
+        if (customTabSessionId == null) {
+            tabGroupsStripStore.dispatch(TabGroupsStripAction.InitializeDataObservation)
+            if (requireComponents.settings.shouldShowTabGroupsStrip) {
+                observeSelectedTabForNavigation(
+                    fragment = this,
+                    store = requireComponents.core.store,
+                    currentDestinationId = R.id.browserFragment,
+                    directions = NavGraphDirections.actionGlobalHome(),
+                )
+            }
+        }
+    }
 
     private fun buildAwesomeBar(
         activity: HomeActivity,
@@ -2745,6 +2779,22 @@ abstract class BaseBrowserFragment :
 
         return downloadDialog == null && !isRenameFragmentShowing && isAdded
     }
+
+    /** Sets every open-links-in-app preference to "always" when the user ticks the always-open checkbox. */
+    @VisibleForTesting
+    internal fun setAlwaysOpenInAppPreferences() {
+        requireComponents.settings.openLinksInExternalApp =
+            requireContext().getString(R.string.pref_key_open_links_in_apps_always)
+        requireComponents.settings.openLinksInYoutube =
+            requireContext().getString(R.string.pref_key_open_links_in_youtube_always)
+    }
+
+    private fun shouldLaunchAppLinkInApp(url: String): Boolean =
+        browserFirstHosts.launchInApp(url)
+            ?: requireComponents.settings.shouldOpenLinksInApp(isCustomTab = customTabSessionId != null)
+
+    private fun shouldPromptAppLink(url: String): Boolean =
+        browserFirstHosts.shouldPrompt(url) ?: requireComponents.settings.shouldPromptOpenLinksInApp()
 
     private fun appLinksPromptDialog(): ((RedirectDialogData) -> AppLinksPromptFragment)? {
         if (!FxNimbus.features.appLinks.value().showNewPrompt) {

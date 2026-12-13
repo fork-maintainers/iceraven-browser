@@ -19,8 +19,6 @@
   <string name="content_description_menu">Więcej opcji</string>
   <!-- Content description (not visible, for screen readers etc.): "Private Browsing" menu button. -->
   <string name="content_description_private_browsing">Tryb prywatny</string>
-  <!-- Content description (not visible, for screen readers etc.): "Normal Browsing" menu button. -->
-  <string name="content_description_normal_browsing">Zwykłe przeglądanie</string>
   <!-- Placeholder text shown in the search bar before a user enters text for the default engine -->
   <string name="search_hint">Wpisz adres lub szukaj</string>
   <!-- Shorter placeholder text shown in the search bar when an additional action (voice search) is rendered alongside the hint. -->
@@ -97,7 +95,7 @@
     about privacy page.
     This string is used in felt_privacy_info_card_subtitle as the text for the link.
   -->
-  <string name="felt_privacy_info_card_subtitle_link_text">Kto może zobaczyć co robię?</string>
+  <string name="felt_privacy_info_card_subtitle_link_text">Kto może zobaczyć, co robię?</string>
   <!--
     Open in App "contextual feature recommendation" (CFR)
 
@@ -188,6 +186,18 @@
   <string name="customize_menu">Dostosuj menu</string>
   <!-- Alert message shown in the "Customize menu" screen when the user tries to hide a menu section which cannot be hidden. -->
   <string name="customize_menu_cannot_hide_section">Tej sekcji nie można ukryć</string>
+  <!-- Title of the screen where the user chooses which items of a menu section are shown in the menu and in which order. -->
+  <string name="edit_menu_items">Edytuj elementy menu</string>
+  <!-- Customize menu screen - Accessibility description - name of the menu section that groups the Back, Forward, Share and Refresh buttons. Read aloud after "Section", followed by the button names ("Section “Page controls”: Back, Forward, Share, Refresh"). -->
+  <string name="browser_menu_section_page_controls">Przyciski nawigacji</string>
+  <!-- Customize menu screen - Accessibility description - name of the menu section that groups the page tools (Bookmark page, Find in page, Desktop site, Extensions, etc.). Read aloud after "Section", followed by the tool names ("Section “Tools”: Bookmark page, Find in page…"). -->
+  <string name="browser_menu_section_tools">Narzędzia</string>
+  <!-- Customize menu screen - Accessibility description - name of the menu section that groups the History, Bookmarks, Downloads and Passwords items. Read aloud after "Section", followed by the item names ("Section “Library”: History, Bookmarks, Downloads, Passwords"). -->
+  <string name="browser_menu_section_library">Biblioteka</string>
+  <!-- Customize menu screen - Accessibility description - name of the menu section that groups the Sign in and Settings items. Read aloud after "Section", followed by the item names ("Section “Accounts and settings”: Sign in, Settings"). -->
+  <string name="browser_menu_section_accounts_and_settings">Konta i\u00a0ustawienia</string>
+  <!-- Customize menu screen - Accessibility description - name of the menu section that groups the New tab and New private tab actions. Read aloud after "Section", followed by the action names ("Section “New tab”: New tab, New private tab"). -->
+  <string name="browser_menu_section_new_tab">Nowa karta</string>
   <!-- Title of the dialog shown when resetting the menu to its default layout (removing all user customizations) -->
   <string name="menu_customize_reset_dialog_title">Czy przywrócić domyślne menu?</string>
   <!-- Message of the dialog shown when resetting the menu to its default layout (removing all user customizations) -->
@@ -285,6 +295,8 @@
   <string name="browser_menu_passwords">Hasła</string>
   <!-- Content description (not visible, for screen readers etc.) for the handle used to drag the main menu at the bottom of the screen. -->
   <string name="browser_close_main_menu_handlebar_content_description">Zamknij menu</string>
+  <!-- Content description (not visible, used by screen readers, etc.) for the heading of the menu opened from the customize menu screen to preview pending changes. It is read before the menu items. The items are shown for preview only and do nothing when tapped. -->
+  <string name="browser_menu_preview_heading_content_description">Podgląd menu. Tutaj nie można włączać elementów.</string>
   <!-- Content description (not visible, for screen readers etc.) for main menu navigation header. -->
   <string name="browser_main_menu_content_description_navigation_header">Nawigacja</string>
   <!-- Content description (not visible, for screen readers etc.) for bottom sheet handlebar custom tab menu. -->
@@ -345,6 +357,10 @@
     Content description for the translate page toolbar button that opens the translations dialog when no translation has occurred.
   -->
   <string name="browser_toolbar_translate">Przetłumacz stronę</string>
+  <!-- Accessibility description for the toolbar button displayed when the page the user is on has a video that can be opened in a picture-in-picture window -->
+  <string name="browser_toolbar_picture_in_picture">Obraz w\u00a0obrazie</string>
+  <!-- Accessibility description for the toolbar button displayed while the current page's video is playing in a picture-in-picture window. Tapping the button closes that window. -->
+  <string name="browser_toolbar_picture_in_picture_close">Zamknij „Obraz w\u00a0obrazie”</string>
   <!-- CFR description for the browser toolbar describing the "Shake to summarize feature" -->
   <string name="browser_toolbar_summarize_cfr_description">Potrząśnij urządzeniem, aby w\u00a0kilka sekund streścić tę stronę. ⚡️</string>
   <!--
@@ -488,7 +504,7 @@
   <string name="startup_crash_restart">Otwórz przeglądarkę %s ponownie</string>
   <!-- Title for the usage data option in the privacy preferences dialog shown during onboarding. Note: The word "Mozilla" should NOT be translated. -->
   <string name="onboarding_preferences_dialog_usage_data_title" tools:ignore="BrandUsage">Wysyłaj dane techniczne i\u00a0o\u00a0interakcjach do Mozilli</string>
-  <string name="onboarding_preferences_dialog_usage_data_description_2" tools:ignore="BrandUsage">Informacje o\u00a0Twoim urządzeniu, konfiguracji sprzętowej i\u00a0sposobu korzystania z\u00a0Firefoksa pomagają ulepszać jego funkcje oraz zwiększać wydajność i\u00a0stabilność dla wszystkich.</string>
+  <string name="onboarding_preferences_dialog_usage_data_description_2" tools:ignore="BrandUsage">Informacje o\u00a0Twoim urządzeniu, konfiguracji sprzętowej i\u00a0sposobie korzystania z\u00a0Firefoksa pomagają ulepszać jego funkcje oraz zwiększać wydajność i\u00a0stabilność dla wszystkich.</string>
   <string name="onboarding_preferences_dialog_usage_data_learn_more_2">Więcej informacji</string>
   <!-- Positive button label for the privacy preferences dialog shown during onboarding. -->
   <string name="onboarding_preferences_dialog_positive_button">Gotowe</string>
@@ -589,7 +605,7 @@
   <!-- Terms of use (ToU) onboarding body line three link text for nova_onboarding_tou_body_line_3. -->
   <string name="nova_onboarding_tou_body_line_3_link_text">Ustawienia</string>
   <!-- "Set to default" onboarding title. -->
-  <string name="nova_onboarding_set_to_default_title" tools:ignore="UnusedResources">Pożegnaj się z\u00a0koszmarnymi elementami śledzącymi</string>
+  <string name="nova_onboarding_set_to_default_title" tools:ignore="UnusedResources">Pożegnaj się z\u00a0niepokojącymi elementami śledzącymi</string>
   <!-- "Set to default" onboarding title. -->
   <string name="nova_onboarding_set_to_default_title_2">Otwieraj wszystkie odnośniki z\u00a0wbudowaną ochroną prywatności</string>
   <!-- "Set to default" onboarding subtitle. -->
@@ -599,7 +615,7 @@
   <!-- Sync onboarding title. -->
   <string name="nova_onboarding_sync_title">Natychmiast kontynuuj od tego samego miejsca</string>
   <!-- Sync onboarding subtitle. -->
-  <string name="nova_onboarding_sync_subtitle">Przenieś zakładki, hasła i\u00a0nie tylko na każde urządzenie w\u00a0mgnieniu okna. Twoje dane osobiste są bezpieczne dzięki szyfrowaniu.</string>
+  <string name="nova_onboarding_sync_subtitle">Przenieś zakładki, hasła i\u00a0nie tylko na każde urządzenie w\u00a0mgnieniu oka. Twoje dane osobiste są bezpieczne dzięki szyfrowaniu.</string>
   <!-- Sync onboarding button. -->
   <string name="nova_onboarding_sync_button">Zacznij synchronizować</string>
   <!-- Title of onboarding pairing card. Displayed when installing Firefox for Android by using a pairing link from Firefox for Desktop. "Scan" refers to scanning the QR code displayed on the computer. -->
@@ -1053,7 +1069,7 @@
   <!-- Description text for the artist series wallpapers. "Independent voices" is the name of the wallpaper collection -->
   <string name="wallpaper_artist_series_description">Kolekcja „Niezależne głosy”.</string>
   <!-- Wallpaper onboarding dialog header text. -->
-  <string name="wallpapers_onboarding_dialog_title_text">Wypróbuj odrobiny koloru</string>
+  <string name="wallpapers_onboarding_dialog_title_text">Wypróbuj odrobinę koloru</string>
   <!-- Wallpaper onboarding dialog body text. -->
   <string name="wallpapers_onboarding_dialog_body_text">Wybierz tapetę, która do Ciebie pasuje.</string>
   <!-- Wallpaper onboarding dialog learn more button text. The button navigates to the wallpaper settings screen. -->
@@ -1174,6 +1190,8 @@
   <string name="preferences_enable_sync_title">Synchronizowanie tego urządzenia</string>
   <!-- Preference summary for the toggle that turns sync on or off for the device, shown when sync is on. -->
   <string name="preferences_enable_sync_summary_sync_enabled">Kopia zapasowa Twoich danych jest dostępna na synchronizowanych urządzeniach.</string>
+  <!-- Preference summary for the toggle that turns sync on or off for the device, shown when sync is off. It explains where synced data comes from. -->
+  <string name="preferences_enable_sync_summary_sync_disabled_2">Użyje danych zachowanych na koncie.</string>
   <!-- Preference summary for the toggle that turns sync on or off for the device, shown when sync is off. It explains where synced data comes from. %1$s is the Firefox brand name. -->
   <string name="preferences_enable_sync_summary_sync_disabled">Użyje danych zachowanych na koncie przeglądarki %1$s.</string>
   <!-- Summary for the sync preference category. -->
@@ -1280,7 +1298,7 @@
     Preference description for marketing data collection.
     Note: The words "Firefox" and "Mozilla" should NOT be translated. “That you use it” is to mean that the user is opting in to sharing that they are continuing to use Firefox after installing it; not that Firefox is tracking their “usage” or what they’re using it for.
   -->
-  <string name="preferences_marketing_data_description_4" tools:ignore="BrandUsage">Podziel się informacją, skąd wiesz o\u00a0Firefoksie i\u00a0że go używasz z\u00a0partnerami technologii marketingowych Mozilli.</string>
+  <string name="preferences_marketing_data_description_4" tools:ignore="BrandUsage">Podziel się informacją, skąd wiesz o\u00a0Firefoksie i\u00a0że go używasz, z\u00a0partnerami technologii marketingowych Mozilli.</string>
   <!-- Learn more link for marketing data preference -->
   <string name="preferences_marketing_data_learn_more">Więcej informacji o\u00a0danych marketingowych</string>
   <!-- Title for studies preferences -->
@@ -1519,7 +1537,7 @@
   <!-- Title of the preference that allows a user to enable or disable the inactive tabs feature -->
   <string name="preferences_inactive_tabs_toggle_title">Nieaktywne karty</string>
   <!-- Summary of the preference that allows a user to enable or disable the inactive tabs feature. -->
-  <string name="preferences_inactive_tabs_title">Karty, których nie odwiedzono od dwóch tygodni są przenoszone do sekcji nieaktywnych.</string>
+  <string name="preferences_inactive_tabs_title">Karty, których nie odwiedzono od dwóch tygodni, są przenoszone do sekcji nieaktywnych.</string>
   <!-- Title of the preference that allows a user to enable or disable the tab groups feature -->
   <string name="preferences_tab_groups_title">Grupy kart</string>
   <!-- Summary of the preference that allows a user to enable or disable the tab groups feature -->
@@ -1694,6 +1712,8 @@
   <string name="add_to_new_tab_group_content_description">Dodaj do nowej grupy kart</string>
   <!-- Label for adding to a new tab group. -->
   <string name="add_to_new_tab_group_title">Nowa grupa kart</string>
+  <!-- Label to add a link in a new tab inside a tab group. -->
+  <string name="contextmenu_open_in_tab_group">Otwórz w\u00a0grupie kart</string>
   <plurals name="tab_group_tabs_count_subtitle">
     <!--
       Subtitle for the number of tabs in a tab group.
@@ -1739,6 +1759,14 @@
   <string name="close_tab_and_delete_group_confirmation_dialog_confirm">Usuń grupę</string>
   <!-- Text shown on the cancel button in the Close last tab and delete tab group confirmation dialog. -->
   <string name="close_tab_and_delete_group_confirmation_dialog_cancel">Anuluj</string>
+  <!-- Title of the confirmation dialog shown when moving the last tab out of a group will delete the group. %s is the group name, which defaults to a value such as "Group 1" but can be edited by the user to contain arbitrary text. -->
+  <string name="move_last_tab_and_delete_group_confirmation_dialog_title">Czy przenieść ostatnią kartę z\u00a0grupy „%s”?</string>
+  <!-- Body of the confirmation dialog shown when moving the last tab out of a group will delete the group. %1$s is the destination group name. %2$s is the source group name that will be deleted. Both names default to values such as "Group 1" but can be edited by the user to contain arbitrary text. -->
+  <string name="move_last_tab_and_delete_group_confirmation_dialog_body">Ta karta zostanie przeniesiona do grupy „%1$s”. Grupa „%2$s” zostanie usunięta, ponieważ będzie pusta.</string>
+  <!-- Text shown on the confirm button for the confirmation dialog shown when moving the last tab out of a group will delete the group. -->
+  <string name="move_last_tab_and_delete_group_confirmation_dialog_confirm">Przenieś kartę</string>
+  <!-- Text shown on the cancel button for the confirmation dialog shown when moving the last tab out of a group will delete the group. -->
+  <string name="move_last_tab_and_delete_group_confirmation_dialog_cancel">Anuluj</string>
   <!-- Content description for the three dot button next to a tab group" -->
   <string name="tab_group_three_dot_button_content_description">Więcej opcji</string>
   <!--
@@ -1787,7 +1815,7 @@
   <!-- Tab group color: Pink -->
   <string name="tab_group_color_pink">Różowy</string>
   <!-- Tab group color: Purple -->
-  <string name="tab_group_color_purple">Purpurowy</string>
+  <string name="tab_group_color_purple">Fioletowy</string>
   <!-- Tab group color: Blue -->
   <string name="tab_group_color_blue">Niebieski</string>
   <!-- Tab group color: Cyan -->
@@ -2047,7 +2075,7 @@
   <!-- Text for a snackbar to confirm the successful submission of a WebCompat report. -->
   <string name="webcompat_reporter_success_snackbar_text_2">Wysłano zgłoszenie</string>
   <!-- Placeholder text for the description field to prompt the user on what they should type. -->
-  <string name="webcompat_reporter_problem_description_placeholder_text_2">Co się stało? Co powinno się było stać? Powiedz nam, jak możemy powtórzyć problem.</string>
+  <string name="webcompat_reporter_problem_description_placeholder_text_2">Co się stało? Co powinno się stać? Powiedz nam, jak możemy powtórzyć problem.</string>
   <!-- Label of the checkbox on the “Report broken site” screen for sending URLS blocked by Enhanced Tracking Protection. -->
   <string name="webcompat_reporter_etp_checkbox_text_2">Wyślij listę elementów zablokowanych przez ochronę przed śledzeniem</string>
   <!-- The button text for the preview report button to view a preview of the report. -->
@@ -2110,15 +2138,21 @@
   <string name="unsubmitted_crash_dialog_negative_button_2">Zamknij</string>
   <!-- Unsubmitted crash dialog negative button to never be asked for the submission -->
   <string name="unsubmitted_crash_requested_by_devs_dialog_never_button">Nie pytaj ponownie</string>
+  <!-- Unsubmitted crash dialog negative button to never be asked for the submission, displayed in all capital letters. -->
+  <string name="unsubmitted_crash_requested_by_devs_dialog_never_button_2" tools:ignore="UnusedResources">Nie pytaj ponownie</string>
   <!-- Unsubmitted crash dialog positive button to submit crash report -->
   <string name="unsubmitted_crash_dialog_positive_button_2">Wyślij</string>
   <!-- Unsubmitted crash dialog positive button to submit crash report -->
   <string name="unsubmitted_crash_dialog_positive_button">Wyślij zgłoszenie awarii</string>
+  <!-- Unsubmitted crash dialog positive button to submit crash report, displayed in all capital letters. -->
+  <string name="unsubmitted_crash_dialog_positive_button_3" tools:ignore="UnusedResources">Wyślij zgłoszenie awarii</string>
   <!-- Body text for crash report dialog. %s is the link text in the annotated string (ie. "Learn More") -->
   <string name="unsubmitted_crash_dialog_body">Zgłoszenia awarii pomagają nam diagnozować i\u00a0naprawiać problemy z\u00a0przeglądarką. Mogą one zawierać dane osobowe lub prywatne informacje. %s</string>
   <string name="unsubmitted_crash_dialog_learn_more">Więcej informacji</string>
   <!-- Unsubmitted crash dialog button to open a web page with more details on the feature and privacy policy -->
   <string name="unsubmitted_crash_requested_by_devs_learn_more">Więcej informacji</string>
+  <!-- Unsubmitted crash dialog button to open a web page with more details on the feature and privacy policy, displayed in all capital letters. -->
+  <string name="unsubmitted_crash_requested_by_devs_learn_more_2" tools:ignore="UnusedResources">Więcej informacji</string>
   <!--
     Bookmarks
 
@@ -2220,7 +2254,7 @@
   <!-- Content description for select folder screen search action button ("search" is a verb) -->
   <string name="select_bookmark_search_button_content_description">Szukaj folderów</string>
   <!-- Content description for the overflow menu for a bookmark item. %s is a folder name or bookmark title. -->
-  <string name="bookmark_item_menu_button_content_description">Menu elementów „%s”</string>
+  <string name="bookmark_item_menu_button_content_description">Menu elementu „%s”</string>
   <!-- Content description for the chevron that will open a folder on the select folder screen and display its children. %s is the title of the folder that will be opened -->
   <string name="bookmark_select_folder_expand_folder_content_description">Rozwiń folder „%s”</string>
   <!-- Content description for the chevron that will close a folder on the select folder screen so that its children are no longer visible. %s is the title of the folder that will be closed -->
@@ -3113,12 +3147,14 @@
   <string name="ip_protection_learn_more">Więcej informacji</string>
   <!-- Label for the monthly data allowance section on the browser VPN settings screen -->
   <string name="ip_protection_data_limit_label">Miesięczne ograniczenie danych</string>
+  <!-- Accessibility description for the button that closes promotional banners or messages on the VPN settings screen (without triggering any effect) -->
+  <string name="ip_protection_settings_message_dismiss">Zamknij</string>
   <!--
     Data usage shown on the browser VPN settings screen.
     %1$.1f is the data remaining in GB (for example "8.3").
     %2$.1f is the total monthly allowance in GB (for example "50.0").
   -->
-  <string name="ip_protection_data_limit_value">Pozostało %1$.1f z\u00a0%2$.1f\u00a0GB</string>
+  <string name="ip_protection_data_limit_value" tools:ignore="UnusedResources">Pozostało %1$.1f z\u00a0%2$.1f\u00a0GB</string>
   <!--
     Text shown below the data usage bar describing when the monthly allowance resets.
     %1$.0f is the total monthly data allowance in GB (for example "50").
@@ -3180,6 +3216,13 @@
     %2$s is a link using ip_protection_onboarding_body_link_promo (“Learn more”) as text. It links to a support article about VPN on Firefox.
   -->
   <string name="ip_protection_onboarding_body_promo">Włącz sieć VPN, aby zwiększyć prywatność przeglądania i\u00a0utrudnić śledzenie. Wypróbuj ją teraz, aby uzyskać nieograniczoną przepustowość do %1$s. %2$s</string>
+  <!--
+    The body of the VPN onboarding card when the user qualifies for using VPN without signing in to a Mozilla account
+    %1$d is the amount of free data in GB available without signing in (for example "5").
+    %2$d is the amount of data in GB available after signing in (for example "50").
+    %3$s is a link using ip_protection_onboarding_body_link_promo (“Learn more”) as text. It links to a support article about VPN on Firefox.
+  -->
+  <string name="ip_protection_onboarding_body_no_fxa">Włącz sieć VPN, aby zwiększyć prywatność przeglądania i\u00a0utrudnić śledzenie. Skorzystaj z\u00a0%1$d\u00a0GB bezpłatnej przepustowości lub zaloguj się, aby otrzymać %2$d\u00a0GB. %3$s</string>
   <!-- Used as text for a link in ip_protection_onboarding_body. Make sure to adapt capitalization if the link is in the middle of the sentence. -->
   <string name="ip_protection_onboarding_body_link_promo">Więcej informacji</string>
   <!-- Label for the dismiss button on the onboarding bottom sheet. -->
@@ -3239,6 +3282,10 @@
   <string name="preferences_credit_cards_save_and_autofill_cards_2">Zachowywanie i\u00a0wypełnianie metod płatności</string>
   <!-- Preference summary for saving and autofilling payment method data. %s is the name of the app (for example "Firefox"). -->
   <string name="preferences_credit_cards_save_and_autofill_cards_summary_2">%s szyfruje wszystkie zachowywane metody płatności</string>
+  <!-- Preference for saving the security codes of credit cards. -->
+  <string name="preferences_credit_cards_save_security_codes">Zachowywanie kodów zabezpieczających</string>
+  <!-- Preference summary for saving the security codes of credit cards. %s is the name of the app (for example "Firefox"). -->
+  <string name="preferences_credit_cards_save_security_codes_summary">%s szyfruje numer karty i\u00a0kod zabezpieczający, co przyspiesza następne płatności</string>
   <!-- Preference option for syncing credit cards across devices. This is displayed when the user is not signed into sync -->
   <string name="preferences_credit_cards_sync_cards_across_devices">Synchronizuj karty między urządzeniami</string>
   <!-- Preference option for syncing credit cards across devices. This is displayed when the user is signed into sync -->
@@ -3275,6 +3322,8 @@
   <string name="credit_cards_expiration_date_year">Rok daty ważności</string>
   <!-- The header for the name on the credit card -->
   <string name="credit_cards_name_on_card">Imię i\u00a0nazwisko</string>
+  <!-- The header for the optional security code of a credit card. CVV is the abbreviation of the card security code. -->
+  <string name="credit_cards_cvv_optional">Kod CVV (opcjonalnie)</string>
   <!-- The text for the "Delete card" menu item for deleting a credit card -->
   <string name="credit_cards_menu_delete_card">Usuń kartę</string>
   <!-- The text for the "Delete card" button for deleting a credit card -->
@@ -3291,10 +3340,16 @@
   <string name="credit_cards_cancel_button">Anuluj</string>
   <!-- Title of the "Saved cards" screen -->
   <string name="credit_cards_saved_cards">Zachowane karty</string>
+  <!-- Text in the saved cards list that indicates the security code for a credit card is being stored -->
+  <string name="credit_cards_cvv_saved">Zachowano kod CVV</string>
   <!-- Error message for card number validation -->
   <string name="credit_cards_number_validation_error_message_2">Podaj prawidłowy numer karty</string>
   <!-- Error message for card name on card validation -->
   <string name="credit_cards_name_on_card_validation_error_message_2">Dodaj imię i\u00a0nazwisko</string>
+  <!-- Error message for a credit card security code that does not meet the 3-digit length requirement. -->
+  <string name="credit_cards_cvv_validation_error_message">Kod zabezpieczający musi mieć 3 cyfry</string>
+  <!-- Error message for a credit card security code that does not meet the 4-digit length requirement (used for American Express cards only) -->
+  <string name="credit_cards_cvv_amex_validation_error_message">Kody zabezpieczające American Express mają 4 cyfry</string>
   <!-- Message displayed in biometric prompt displayed for authentication before allowing users to view their saved credit cards -->
   <string name="credit_cards_biometric_prompt_message">Odblokuj, aby wyświetlić zachowane karty</string>
   <!-- Title of warning dialog if users have no device authentication set up -->
@@ -3532,12 +3587,6 @@
   <string name="homepage_shortcuts_add_website_title">Wpisz adres witryny</string>
   <!-- Title for the "Popular sites" section in the "Add to homepage" bottom sheet. -->
   <string name="homepage_shortcuts_popular_sites">Popularne witryny</string>
-  <!-- Title text displayed in the dialog when shortcuts limit is reached. -->
-  <string name="shortcut_max_limit_title">Przekroczono ograniczenie liczby skrótów</string>
-  <!-- Content description text displayed in the dialog when shortcut limit is reached. -->
-  <string name="shortcut_max_limit_content">Aby dodać nowy skrót, usuń istniejący. Dotknij i\u00a0przytrzymaj któryś i\u00a0wybierz „Usuń”.</string>
-  <!-- Confirmation dialog button text when top sites limit is reached. -->
-  <string name="top_sites_max_limit_confirmation_button">OK</string>
   <!-- Label for the preference to show the shortcuts for the most visited top sites on the homepage -->
   <string name="top_sites_toggle_top_recent_sites_4">Skróty</string>
   <!-- Title text displayed in the rename top site dialog. -->
@@ -3628,7 +3677,11 @@
     Header text for a section on the home screen.
   -->
   <string name="pocket_stories_header_2">Artykuły</string>
-  <!-- Header text for the Stories screen. -->
+  <!--
+    Pocket recommended stories
+
+    Header text for the Stories screen.
+  -->
   <string name="stories_screen_text_news">Aktualności</string>
   <!--
     Context description text for the "Discover more" button in the stories home screen section
@@ -3710,6 +3763,12 @@
     %1$s is the size in kilobytes or megabytes of the language file.
   -->
   <string name="translations_download_language_file_dialog_title">Pobrać język w\u00a0trybie oszczędzania danych (%1$s)?</string>
+  <!--
+    Translations options dialog
+
+    Title of the translation options dialog that allows a user to set their translation preferences for the site the user is currently on.
+  -->
+  <string name="translation_option_bottom_sheet_title_heading2">Preferencje tłumaczenia</string>
   <!--
     Translations options dialog
 
@@ -3951,6 +4010,8 @@
   <string name="certificate_details_panel_secure_connection_title">Zabezpieczone połączenie</string>
   <!-- Certificate panel - Label for the organization, locality and country the website's certificate was issued to -->
   <string name="certificate_details_panel_issued_to_label">Certyfikat wystawiony dla:</string>
+  <!-- Certificate panel - Label for the name of the certificate authority that verified and issued the website's certificate -->
+  <string name="certificate_details_panel_verified_by_label">Zweryfikowane przez:</string>
   <!-- Certificate panel - Content description (not visible, for screen readers etc.) for the EU trust mark logo, shown when the website's certificate is a Qualified Website Authentication Certificate (QWAC) as specified in EU Regulation 2024/1183 -->
   <string name="certificate_details_panel_eu_trust_mark_content_description">Znak zaufania UE</string>
   <plurals name="trackers_blocked_panel_total_num_trackers_blocked_2">
@@ -4027,6 +4088,8 @@
   <string name="clear_site_data_dialog_negative_button_text">Anuluj</string>
   <!-- Text for the connection security panel when the site is secure. -->
   <string name="connection_security_panel_secure">Zabezpieczone połączenie</string>
+  <!-- Action description (not visible, for screen readers etc.) for the “Secure connection” link in the protection panel header, which opens a page showing the website's certificate details. Screen readers announce it after “Double tap to” -->
+  <string name="connection_security_panel_view_certificate_details">wyświetlić informacje o\u00a0certyfikacie</string>
   <!-- Text for the connection security panel when the site is not secure. -->
   <string name="connection_security_panel_not_secure">Niezabezpieczone połączenie</string>
   <!-- Text for the connection security panel when accessed from local PDF. -->
@@ -4470,7 +4533,7 @@
 
     Title of Settings Search. "Search" is a verb here
   -->
-  <string name="settings_search_title">Ustawienia wyszukiwania</string>
+  <string name="settings_search_title">Szukaj w\u00a0ustawieniach</string>
   <!-- Content description (not visible, for screen readers etc.) for the button to clear the search field for settings search -->
   <string name="content_description_settings_search_clear_search">Wyczyść pole wyszukiwania</string>
   <!-- Content description (not visible, for screen readers etc.) for the button to navigate back to the Settings page from the Settings Search screen. -->
@@ -4537,6 +4600,8 @@
   <string name="wrex_widget_match_suspended">Zawieszony</string>
   <!-- Label shown on the sports widget match status badge when a match has been postponed to a later date. -->
   <string name="wrex_widget_match_postponed">Przełożony</string>
+  <!-- Label shown on the sports widget match status badge when a match has been canceled. -->
+  <string name="wrex_widget_match_canceled">Odwołany</string>
   <!-- Sports widget action label to refresh match data after an error. -->
   <string name="wrex_widget_error_refresh">Odśwież</string>
   <!-- Sports widget menu item to view the team's match results. -->
@@ -4662,8 +4727,6 @@
   <string name="lens_camera_loading_cancel_button">Anuluj</string>
   <!-- Snackbar message shown when an image picked from the gallery or taken with the camera could not be opened or read, so it was never sent to Google Lens. Shown after returning to the camera. -->
   <string name="lens_camera_image_load_failed_v2">Nie można wczytać tego obrazu.</string>
-  <!-- Snackbar message shown when an image picked from the gallery could not be opened or read, so it was never sent to Google Lens. Shown after returning to the camera. -->
-  <string name="lens_camera_image_load_failed">Nie można wczytać tego obrazu. Wybierz inny.</string>
   <!-- Snackbar message shown when an image picked from the gallery or taken with the camera could not be searched because of a network problem or an error from Google Lens. Shown after returning to the camera, next to the lens_camera_upload_failed_retry_button action. -->
   <string name="lens_camera_upload_failed">Nie można pobrać wyników z\u00a0Google Lens</string>
   <!-- Action in the snackbar shown when an image picked from the gallery or taken with the camera could not be searched with Google Lens. Tapping it searches the same image again. -->
@@ -4756,12 +4819,6 @@
     Content description for the reader view panel: a group of buttons floating over the content, which allow customizing the reader view or activating the Listen to Page feature
   -->
   <string name="reader_mode_panel_content_description_2">Opcje widoku poprawionej czytelności</string>
-  <!--
-    Listen to page
-
-    Content description for the reader mode panel: a group of buttons floating over the content
-  -->
-  <string name="reader_mode_panel_content_description">Opcje widoku poprawionej czytelności</string>
   <!-- Content description for the button in the reader view panel that turns on the Listen to Page feature (playback of content begins when button is pressed) -->
   <string name="reader_mode_panel_listen_content_description">Czytaj na głos</string>
   <!-- Content description for media player displayed in Reader view when the Listen to Page (Read Aloud) feature is selected -->

@@ -209,7 +209,11 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
     }
 
     private fun setupToolbarSwipeBehavior(settings: Settings, components: Components) {
-        if (!settings.isTabStripEnabled && settings.isSwipeToolbarToSwitchTabsEnabled) {
+        if (
+            !settings.isTabStripEnabled &&
+                !settings.shouldShowTabGroupsStrip &&
+                settings.isSwipeToolbarToSwitchTabsEnabled
+        ) {
             binding.gestureLayout.addGestureListener(
                 ToolbarHorizontalGesturesHandler(
                     activity = requireActivity(),
@@ -396,8 +400,12 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
                             ),
                     )
             },
-            navigateToIpProtection = {
-                IPProtectionBottomSheetFragment.showPrompt(fragment = this, surface = IPProtectionSurface.BROWSER)
+            navigateToIpProtection = { promptDetails ->
+                IPProtectionBottomSheetFragment.showPrompt(
+                    fragment = this,
+                    surface = IPProtectionSurface.BROWSER,
+                    promptDetails = promptDetails,
+                )
             },
         )
     }
@@ -531,7 +539,7 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
                 requireContext(),
                 { true },
             )
-
+        val tabGroupCandidates = listOf(createOpenInNewTabInGroupCandidate(context))
         return if (requireComponents.settings.nativeShareSheetEnabled && isSystemShareSheetSupported) {
             NativeShareSheetContextMenuCandidate.defaultCandidates(
                 context = context,
@@ -550,14 +558,9 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
                 },
                 snackBarParentView = view,
                 snackbarDelegate = ContextMenuSnackbarDelegate(),
-                downloadsLocation = {
-                    DownloadLocationManager(
-                            requireComponents.settings,
-                            requireContext().contentResolver,
-                        )
-                        .defaultLocation
-                },
+                downloadsLocation = ::defaultDownloadsLocation,
                 navigateToShareFragment = ::navigateToShareFragment,
+                additionalTabCandidates = tabGroupCandidates,
             )
         } else {
             ContextMenuCandidate.defaultCandidates(
@@ -566,13 +569,8 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
                 contextMenuUseCases = context.components.useCases.contextMenuUseCases,
                 snackBarParentView = view,
                 snackbarDelegate = ContextMenuSnackbarDelegate(),
-                downloadsLocation = {
-                    DownloadLocationManager(
-                            requireComponents.settings,
-                            requireContext().contentResolver,
-                        )
-                        .defaultLocation
-                },
+                downloadsLocation = ::defaultDownloadsLocation,
+                additionalTabCandidates = tabGroupCandidates,
             )
         } +
             createOpenInExternalAppCandidate(
@@ -613,6 +611,20 @@ class BrowserFragment : BaseBrowserFragment(), UserInteractionHandler, SystemIns
                 navOptions = NavOptions.Builder().setPopUpTo(popUpToId, false).build(),
             )
     }
+
+    private fun defaultDownloadsLocation() =
+        DownloadLocationManager(requireComponents.settings, requireContext().contentResolver).defaultLocation
+
+    private fun createOpenInNewTabInGroupCandidate(context: Context) =
+        TabGroupContextMenuCandidate.createOpenInNewTabInGroupCandidate(
+            resources = context.resources,
+            tabGroupsEnabled = context.components.settings.tabGroupsEnabled,
+            tabGroupsStripEnabled = context.components.settings.tabGroupsStripEnabled,
+            tabsUseCases = context.components.useCases.tabsUseCases,
+            tabDataCoordinator = context.components.tabDataCoordinator,
+            appStore = context.components.appStore,
+            scope = viewLifecycleOwner.lifecycleScope,
+        )
 
     private fun createOpenWithGoogleLensCandidate(context: Context) =
         ContextMenuCandidate(

@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
 import android.view.LayoutInflater
@@ -23,6 +24,9 @@ import kotlinx.coroutines.launch
 import mozilla.components.browser.state.action.WebExtensionAction
 import mozilla.components.browser.state.state.extension.WebExtensionPromptRequest
 import mozilla.components.concept.engine.webextension.InstallationMethod
+import mozilla.components.service.fxa.FxaService
+import mozilla.components.service.fxa.manager.SCOPE_PROFILE
+import mozilla.components.service.fxa.manager.SCOPE_SYNC
 import mozilla.components.service.nimbus.evalJexlSafe
 import mozilla.components.service.nimbus.messaging.use
 import mozilla.components.support.base.feature.ViewBoundFeatureWrapper
@@ -60,7 +64,7 @@ class OnboardingFragment : Fragment() {
     private val logger = Logger("OnboardingFragment")
 
     private val addMarketingFeature = ViewBoundFeatureWrapper<OnboardingPageAdditionSupport>()
-    private val addPairingSyncSignInFeature = ViewBoundFeatureWrapper<OnboardingPageAdditionSupport>()
+    private val addPairingSyncFeature = ViewBoundFeatureWrapper<OnboardingPageAdditionSupport>()
 
     private val rtamoAttributionHandler by lazy {
         RtamoAttributionHandler(
@@ -90,14 +94,14 @@ class OnboardingFragment : Fragment() {
     }
 
     /**
-     * The Sync sign-in page available for pairing campaigns.
+     * The pairing sync page available for pairing campaigns.
      *
-     * Null if the page is absent or the prompt is disabled via Nimbus, preventing [addPairingSyncSignInFeature] from
-     * adding it when attribution resolves later.
+     * Null if the page is absent or the prompt is disabled via Nimbus, preventing [addPairingSyncFeature] from adding
+     * it when attribution resolves later.
      */
-    private val pairingSyncSignInPage by lazy {
+    private val pairingSyncPage by lazy {
         allOnboardingPages
-            .find { it.type == OnboardingPageUiData.Type.SYNC_SIGN_IN }
+            .find { it.type == OnboardingPageUiData.Type.SYNC_PAIRING }
             ?.takeIf { requireComponents.settings.isPairingSignInPromptEnabled }
     }
 
@@ -108,8 +112,8 @@ class OnboardingFragment : Fragment() {
             .filter { page ->
                 when (page.type) {
                     OnboardingPageUiData.Type.MARKETING_DATA -> settings.shouldShowMarketingOnboarding
-                    OnboardingPageUiData.Type.SYNC_SIGN_IN ->
-                        pairingSyncSignInPage != null && settings.isUserPairingCampaignAttributed
+                    OnboardingPageUiData.Type.SYNC_PAIRING ->
+                        pairingSyncPage != null && settings.isUserPairingCampaignAttributed
 
                     else -> true
                 }
@@ -192,13 +196,13 @@ class OnboardingFragment : Fragment() {
             owner = this,
             view = view,
         )
-        addPairingSyncSignInFeature.set(
+        addPairingSyncFeature.set(
             feature =
                 OnboardingPageAdditionSupport(
                     prefKey = requireContext().getString(R.string.pref_key_is_user_pairing_campaign_attributed),
                     pagesToDisplay = pagesToDisplay,
                     settings = requireComponents.settings,
-                    page = pairingSyncSignInPage,
+                    page = pairingSyncPage,
                     lifecycleOwner = viewLifecycleOwner,
                 ),
             owner = this,
@@ -262,6 +266,38 @@ class OnboardingFragment : Fragment() {
                 telemetryRecorder.onSkipSignInClick(
                     pagesToDisplay.telemetrySequenceId(),
                     pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_SIGN_IN),
+                )
+            },
+            onSyncPairingScanClick = {
+                telemetryRecorder.onSyncPairingScanClick(
+                    pagesToDisplay.telemetrySequenceId(),
+                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
+                )
+                findNavController()
+                    .nav(
+                        id = R.id.onboardingFragment,
+                        directions =
+                            OnboardingFragmentDirections.actionGlobalPairFragment(
+                                entrypoint = FenixFxAEntryPoint.OnboardingPairing
+                            ),
+                    )
+            },
+            onSyncPairingEmailClick = {
+                telemetryRecorder.onSyncPairingEmailClick(
+                    pagesToDisplay.telemetrySequenceId(),
+                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
+                )
+                requireComponents.services.accountsAuthFeature.beginAuthentication(
+                    context = requireContext(),
+                    entrypoint = FenixFxAEntryPoint.OnboardingPairing,
+                    service = FxaService.Sync.identifier,
+                    scopes = setOf(SCOPE_PROFILE, SCOPE_SYNC),
+                )
+            },
+            onSyncPairingSkipClick = {
+                telemetryRecorder.onSyncPairingSkipClick(
+                    pagesToDisplay.telemetrySequenceId(),
+                    pagesToDisplay.sequencePosition(OnboardingPageUiData.Type.SYNC_PAIRING),
                 )
             },
             onFinish = {
@@ -338,6 +374,8 @@ class OnboardingFragment : Fragment() {
     }
 
     private fun onFinish(onboardingPageUiData: OnboardingPageUiData?) {
+        if (findNavController().currentDestination?.id != R.id.onboardingFragment) return
+
         // onboarding page UI data can be null if there was no pages to display
         if (onboardingPageUiData != null) {
             val sequenceId = pagesToDisplay.telemetrySequenceId()
@@ -374,7 +412,8 @@ class OnboardingFragment : Fragment() {
         settings.onboardingCurrentPageIndex = 0
 
         val downloadUrl = settings.rtamoAddonDownloadUrl
-        if (downloadUrl.isNotBlank()) {
+        val hasPendingAddonInstall = downloadUrl.isNotBlank()
+        if (hasPendingAddonInstall) {
             requireComponents.core.store.dispatch(
                 WebExtensionAction.UpdatePromptRequestWebExtensionAction(
                     WebExtensionPromptRequest.InstallationRequested(
@@ -391,6 +430,24 @@ class OnboardingFragment : Fragment() {
         settings.rtamoAddonImageUrl = ""
 
         maybeAddMenuNotification()
+
+        // Skip when an add-on install prompt is about to show so the two prompts don't compete.
+        if (!hasPendingAddonInstall) {
+            maybeRequestNotificationPermission()
+        }
+    }
+
+    private fun maybeRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+
+        val notificationsDelegate = requireComponents.notificationsDelegate
+        if (notificationsDelegate.hasPostNotificationsPermission()) return
+
+        val notificationPrompt = FxNimbus.features.onboardingNotificationPrompt
+        notificationPrompt.recordExposure()
+        if (notificationPrompt.value().enabled) {
+            notificationsDelegate.requestNotificationPermission()
+        }
     }
 
     private fun isNotDefaultBrowser(context: Context) = !Browsers.isDefaultBrowser(context)
