@@ -1,12 +1,12 @@
 [versions]
 # AGP
-android-gradle-plugin = "9.4.1" # Keep lint version in sync
-android-lint = "32.4.1"
+android-gradle-plugin = "9.5.1" # Keep lint version in sync
+android-lint = "32.5.1"
 
 # Kotlin
 coroutines = "1.11.0"
 kotlin = "2.4.21"
-serialization = "1.12.0"
+serialization = "1.13.0"
 
 # AndroidX
 activity = "1.13.0"
@@ -73,22 +73,22 @@ dependency-analysis = "3.20.0"
 jacoco = "0.8.16"
 kaml = "0.104.0"
 protobuf-plugin = "0.10.0"
-python-envs-plugin = "0.0.31"
 scip-javac = "0.13.2"
 scip-kotlinc = "0.13.2"
 tomlj = "2.2.0"
 
 # Linters
 androidx-lint = "1.0.0"
+checkstyle = "14.3.0"
 # Fix LongParameterList thresholds to preserve behavior when we update from 1.23.8
 # see - https://github.com/detekt/detekt/issues/3679
 detekt = "1.23.8"
-google-java-format = "1.28.0"
+google-java-format = "1.36.1"
 ktfmt = "0.64"
 spotless = "8.10.3"
 
 # Mozilla
-glean = "71.0.0"
+glean = "71.2.0"
 
 # Testing libraries
 androidx-test = "1.7.0"
@@ -103,8 +103,8 @@ junit4 = "4.13.2"
 junit6 = "6.1.3"
 leakcanary = "2.14"
 mockito = "5.24.0"
-mockk = "1.14.11"
-robolectric = "4.17"
+mockk = "1.14.12"
+robolectric = "4.18.1"
 
 # Third party libraries
 adjust = "5.8.1"
@@ -117,7 +117,7 @@ jsoup = "1.24.1"
 lottie = "6.7.1"
 okhttp = "5.5.1"
 okio = "3.18.2"
-sentry = "8.58.0"
+sentry = "8.65.0"
 zxing = "3.5.4"
 
 [libraries]
@@ -301,7 +301,6 @@ leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.re
 leakcanary-instrumentation = { module = "com.squareup.leakcanary:leakcanary-android-instrumentation", version.ref = "leakcanary" }
 mockito = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 # Third party libraries
@@ -332,6 +331,4 @@ kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 protobuf-plugin = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }
-# Only the vendored app-services component builds still apply this.
-python-envs-plugin = { id = "com.jetbrains.python.envs", version.ref = "python-envs-plugin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

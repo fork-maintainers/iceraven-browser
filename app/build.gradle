@@ -500,8 +500,8 @@ nimbus {
             "onboarding.fml.yaml",
             "messaging-fenix.fml.yaml",
             "messaging-evergreen-messages.fml.yaml",
-            "../../android-components/components/browser/engine-gecko/geckoview.fml.yaml",
-            "../../android-components/components/service/nimbus/messaging.fml.yaml",
+            "../android-components/components/browser/engine-gecko/geckoview.fml.yaml",
+            "../android-components/components/service/nimbus/messaging.fml.yaml",
     ]
     // The fully qualified class name for the generated features.
     // Map from the variant name to the channel as experimenter and nimbus understand it.
