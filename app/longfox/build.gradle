@@ -7,7 +7,6 @@
 plugins {
     id 'com.android.library'
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.python.envs.plugin)
 }
 
 android {
