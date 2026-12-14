@@ -27,6 +27,8 @@ package com.adjust.sdk;
 import java.io.Serializable;
 
 public class AdjustAttribution implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     public String network;
     public String campaign;
     public String adgroup;
